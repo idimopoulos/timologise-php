@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TimologiseOnline\Document;
+
+/**
+ * Decides which myDATA document a sale requires.
+ *
+ * Three facts decide it, and a host reads them off its own order:
+ *
+ * - whether the buyer gave a VAT number (ΑΦΜ): the switch between an invoice
+ *   and a retail receipt;
+ * - where the buyer is billed (never where it ships: VAT follows who is
+ *   billed), against the EU VAT territory;
+ * - whether anything sold is goods rather than services.
+ *
+ * One document per sale. AADE lets a sales type carry service lines and only
+ * the service types are restrictive, so a mixed sale takes the goods-family
+ * type because that is the one that admits both.
+ */
+final class DocumentTypeResolver
+{
+    /**
+     * @param string|null $vatNumber     The buyer's VAT number, or null when they gave none.
+     * @param string      $countryCode   Where the buyer is billed (ISO 3166-1 alpha-2; empty means Greece).
+     * @param bool        $containsGoods Whether anything sold is goods.
+     *
+     * @return string A myDATA document type (DocumentType constant).
+     */
+    public function resolve(?string $vatNumber, string $countryCode, bool $containsGoods): string
+    {
+        // No VAT number is a retail sale, wherever the buyer is. Retail
+        // documents identify no counterparty, which is what the type means —
+        // a placeholder number would be refused, and would put a consumer's
+        // identity in AADE's records for no benefit.
+        if ($vatNumber === null || trim($vatNumber) === '') {
+            return $containsGoods ? DocumentType::RETAIL_RECEIPT : DocumentType::RETAIL_SERVICE_RECEIPT;
+        }
+
+        $countryCode = trim($countryCode) === '' ? 'GR' : $countryCode;
+
+        if (EuVatTerritory::isDomestic($countryCode)) {
+            return $containsGoods ? DocumentType::SALES_INVOICE : DocumentType::SERVICE_INVOICE;
+        }
+
+        if (EuVatTerritory::contains($countryCode)) {
+            return $containsGoods ? DocumentType::SALES_INTRA_COMMUNITY : DocumentType::SERVICE_INTRA_COMMUNITY;
+        }
+
+        return $containsGoods ? DocumentType::SALES_THIRD_COUNTRY : DocumentType::SERVICE_THIRD_COUNTRY;
+    }
+}
