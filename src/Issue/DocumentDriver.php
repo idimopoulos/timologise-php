@@ -29,11 +29,27 @@ use TimologiseOnline\Model\Invoice;
  * - anything else with a draft id → issue (a replay on a transmitted document
  *   answers with its ΜΑΡΚ; on a failed one it is how a person's correction on
  *   timologise.online is picked up)
+ *
+ * A refusal on the business's side (no licence, provider not authorised,
+ * issuer profile incomplete; ErrorCode::isBusinessSide()) consumed nothing,
+ * so the record stays waiting — but only for $blockedLimit refusals in a row.
+ * The last one marks it Failed with the reason, so it is not retried for
+ * ever while nobody fixes the business. Any other answer resets the count.
  */
 final class DocumentDriver
 {
-    public function __construct(private readonly TimologiseClient $client)
-    {
+    public const DEFAULT_BLOCKED_LIMIT = 3;
+
+    /**
+     * @param int $blockedLimit Business-side refusals in a row before the record is marked Failed (at least 1).
+     */
+    public function __construct(
+        private readonly TimologiseClient $client,
+        private readonly int $blockedLimit = self::DEFAULT_BLOCKED_LIMIT,
+    ) {
+        if ($blockedLimit < 1) {
+            throw new \InvalidArgumentException('The business-side retry limit is at least 1.');
+        }
     }
 
     /**
@@ -63,10 +79,33 @@ final class DocumentDriver
                 default => $this->client->issue($id),
             };
 
-            return new Outcome($this->settle($record, $invoice, null));
+            return $this->counted(new Outcome($this->settle($record, $invoice, null)));
         } catch (TimologiseException $e) {
-            return $this->refused($record, $e);
+            return $this->counted($this->refused($record, $e));
         }
+    }
+
+    /**
+     * Counts business-side refusals in a row, and stops at the limit.
+     */
+    private function counted(Outcome $outcome): Outcome
+    {
+        $record = $outcome->record;
+        $blocked = $outcome->errorCode !== null && (ErrorCode::tryFrom($outcome->errorCode)?->isBusinessSide() ?? false);
+
+        if (!$blocked) {
+            return $record->blockedAttempts === 0
+                ? $outcome
+                : new Outcome($record->withBlockedAttempts(0), $outcome->errorCode, $outcome->retryAfter);
+        }
+
+        $record = $record->withBlockedAttempts($record->blockedAttempts + 1);
+
+        if ($record->isWaiting() && $record->blockedAttempts >= $this->blockedLimit) {
+            $record = $record->withState(RecordState::Failed, $record->failure);
+        }
+
+        return new Outcome($record, $outcome->errorCode, $outcome->retryAfter);
     }
 
     private function refused(DocumentRecord $record, TimologiseException $e): Outcome

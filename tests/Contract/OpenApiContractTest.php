@@ -99,7 +99,7 @@ final class OpenApiContractTest extends TestCase
             'restore series' => [static fn (TimologiseClient $c) => $c->restoreSeries(7), 'POST', '/series/{series}/restore', Series::class],
             'licence' => [static fn (TimologiseClient $c) => $c->licence(), 'GET', '/licence', Licence::class],
             'document rules' => [static fn (TimologiseClient $c) => $c->documentRules(), 'GET', '/document-rules', null],
-            'ping' => [static fn (TimologiseClient $c) => $c->ping(), 'GET', '/invoices', null],
+            'ping' => [static fn (TimologiseClient $c) => $c->ping(), 'GET', '/licence', null],
         ];
     }
 

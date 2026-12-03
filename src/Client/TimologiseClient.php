@@ -354,12 +354,13 @@ final class TimologiseClient
     }
 
     /**
-     * Whether the URL and key work. Never throws.
+     * Whether the URL and key work (GET /licence: cheap, and readable by any
+     * key). Never throws.
      */
     public function ping(): bool
     {
         try {
-            $this->request('GET', 'invoices', null, ['per_page' => 1]);
+            $this->request('GET', 'licence');
 
             return true;
         } catch (TimologiseException) {

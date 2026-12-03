@@ -34,6 +34,7 @@ final readonly class DocumentRecord
         public int $attempts = 0,
         public ?int $retryAfter = null,
         public bool $shaped = false,
+        public int $blockedAttempts = 0,
     ) {
     }
 
@@ -65,13 +66,14 @@ final readonly class DocumentRecord
             $int($data['attempts'] ?? null) ?? 0,
             $int($data['retry_after'] ?? null),
             ($data['shaped'] ?? false) === true,
+            $int($data['blocked_attempts'] ?? null) ?? 0,
         );
     }
 
     /**
      * @return array{key: string, type: string, state: string, draft_id: int|null, mark: string|null,
      *     number: string|null, url: string|null, failure: string|null, attempts: int, retry_after: int|null,
-     *     shaped: bool}
+     *     shaped: bool, blocked_attempts: int}
      */
     public function toArray(): array
     {
@@ -87,6 +89,7 @@ final readonly class DocumentRecord
             'attempts' => $this->attempts,
             'retry_after' => $this->retryAfter,
             'shaped' => $this->shaped,
+            'blocked_attempts' => $this->blockedAttempts,
         ];
     }
 
@@ -142,6 +145,16 @@ final readonly class DocumentRecord
     }
 
     /**
+     * How many calls in a row were refused for something only a person can
+     * fix on the business's side (no licence, provider not authorised, ...).
+     * Kept apart from `attempts`, which the host may use for its own count.
+     */
+    public function withBlockedAttempts(int $blockedAttempts): self
+    {
+        return $this->with(blockedAttempts: $blockedAttempts);
+    }
+
+    /**
      * A credit note draft has been edited down to what is credited.
      */
     public function asShaped(): self
@@ -163,6 +176,7 @@ final readonly class DocumentRecord
         ?int $attempts = null,
         int|null|false $retryAfter = false,
         ?bool $shaped = null,
+        ?int $blockedAttempts = null,
     ): self {
         return new self(
             $this->key,
@@ -176,6 +190,7 @@ final readonly class DocumentRecord
             $attempts ?? $this->attempts,
             $retryAfter === false ? $this->retryAfter : $retryAfter,
             $shaped ?? $this->shaped,
+            $blockedAttempts ?? $this->blockedAttempts,
         );
     }
 }

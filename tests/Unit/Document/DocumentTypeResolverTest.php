@@ -83,9 +83,23 @@ final class DocumentTypeResolverTest extends TestCase
         self::assertSame(DocumentType::SALES_THIRD_COUNTRY, $this->resolver->resolve('GB123', 'IM', true));
     }
 
-    public function testMonacoCountsAsInsideTheVatTerritory(): void
+    public function testMonacoIsAThirdCountryAsTheInstanceSays(): void
     {
-        self::assertSame(DocumentType::SALES_INTRA_COMMUNITY, $this->resolver->resolve('FR123', 'MC', true));
+        self::assertSame(DocumentType::SALES_THIRD_COUNTRY, $this->resolver->resolve('FR123', 'MC', true));
+    }
+
+    public function testTheMemberStatesAreTheInstances(): void
+    {
+        $api = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+            'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
+
+        foreach ($api as $country) {
+            self::assertTrue(EuVatTerritory::contains($country), $country);
+        }
+
+        foreach (['MC', 'GB', 'IM', 'CH', 'NO', 'AD', 'SM', 'VA'] as $outside) {
+            self::assertFalse(EuVatTerritory::contains($outside), $outside);
+        }
     }
 
     public function testTheMemberListIsCurrent(): void
