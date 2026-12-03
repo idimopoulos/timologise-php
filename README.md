@@ -105,6 +105,91 @@ Only credit a document whose record is issued, because the API credits only what
 | `Document\DocumentType`, `DocumentTypeResolver`, `EuVatTerritory` | which myDATA type a sale requires |
 | `Tax\VatCategories` | the categories, their rates, a suggestion from a percentage |
 
+## The fake API, for host tests
+
+`TimologiseOnline\Testing\FakeApi` is a stateful, in-memory stand-in for timologise.online. It ships in
+`src/` so the WordPress plugin, the Drupal module and journal9 all test against the same fake, and that fake
+can't drift from the API. The library's contract test checks every answer it gives against the pinned
+`openapi.json`.
+
+It covers:
+
+- Bearer auth: an owner key (`FakeApi::TOKEN`) and a member key (`FakeApi::MEMBER_TOKEN`), which gets 403 on
+  series writes.
+- Drafts, then issue. Numbers are per series and gapless (`ALP-1`, `ALP-2`), and issuing sets the ΜΑΡΚ.
+- Replays, both by `external_reference` and by issuing the same id twice.
+- Credit notes (always numbered from the first 5.1 series, as the instance does), `PUT`, link and send.
+- Customers: upsert and registry lookup, with the Greek ΑΦΜ check digit.
+- Licence and a minimal set of document rules.
+- Series list, create, update, archive and restore, under the TIM-31 rules.
+- Laravel's own 403/404 shapes.
+
+### In PHPUnit
+
+```php
+use TimologiseOnline\Testing\{FakeApi, Scenario};
+
+$fake   = new FakeApi();
+$client = new TimologiseClient('https://fake.timologise.online', FakeApi::TOKEN, $fake->psr18($psr17, $psr17), $psr17, $psr17);
+// Drupal: $psr17 = new \GuzzleHttp\Psr7\HttpFactory();  anything else: nyholm/psr7's Psr17Factory.
+
+$fake->arm(Scenario::Held, collectAfter: 2);   // the next issue is held; the 2nd collect transmits it
+$fake->arm(Scenario::Refused, document: $id);  // only this document
+$fake->arm(Scenario::SeriesBusy, series: $seriesId, retryAfter: 5);
+$fake->arm(Scenario::NoLicence, times: PHP_INT_MAX);  // until clearScenarios()
+$fake->arm(Scenario::Unreachable, anyCall: true);     // the next call of any kind: a NetworkException
+$fake->failNextCall('setup_incomplete', 409);         // any error code, in the API's shape
+$fake->setLicence('not_authorised'); $fake->setSetupIncomplete(); $fake->release($id);
+$fake->addRegistryEntry('094014201', ['name' => 'ΕΤΑΙΡΕΙΑ ΑΕ']);
+$fake->reset([['id' => 1, 'code' => 'A', 'invoice_type' => '1.1']]);  // your own series
+
+$fake->documents(); $fake->document($id); $fake->customers(); $fake->series(); $fake->seriesFor('11.1'); $fake->callLog();
+```
+
+The scenarios are: `Transmitted` (the default), `Held`, `TransmissionFailed` (retransmittable),
+`Correctable`, `Refused`, `SeriesBusy`, `RateLimited`, `NoLicence`, `NotAuthorised`,
+`IssuerProfileIncomplete` and `Unreachable`. State is in memory by default. `FakeApi::inFile($path)` keeps it
+in a JSON file instead. A host can also keep the state in its own storage by implementing `StateStore`
+(a WordPress option, Drupal state).
+
+### As a server (ddev, Behat, a browser)
+
+```sh
+vendor/bin/fake-api 127.0.0.1:8099        # or: php -S 0.0.0.0:8099 vendor/timologise/php-client/bin/fake-api
+```
+
+Point the module's instance URL at `http://127.0.0.1:8099` and its key at `fake-owner-token`. To run it in
+ddev, put this in `.ddev/config.yaml`:
+
+```yaml
+web_extra_daemons:
+  - name: timologise-fake-api
+    command: "php -S 0.0.0.0:8099 vendor/timologise/php-client/bin/fake-api"
+    directory: /var/www/html
+web_environment:
+  - TIMOLOGISE_FAKE_STATE=/tmp/timologise-fake-api.json
+```
+
+The site then calls `http://localhost:8099` from inside the web container.
+
+The environment variables are `TIMOLOGISE_FAKE_STATE` (the JSON state file), `TIMOLOGISE_FAKE_TOKEN` and
+`TIMOLOGISE_FAKE_MEMBER_TOKEN`. The server also answers control endpoints that aren't part of the real API
+and take no key:
+
+| Call | Effect |
+|---|---|
+| `POST /_fake/reset` `{"series": [...]}` | forget everything (optionally seed series) |
+| `POST /_fake/scenario` `{"scenario": "held", "document": 3, "series": 1, "times": 1, "collect_after": 2, "retry_after": 5, "any_call": false}` | arm a scenario |
+| `POST /_fake/fail-next` `{"code": "setup_incomplete", "status": 409, "retry_after": null}` | the next call fails with that code |
+| `POST /_fake/clear`, `POST /_fake/release/{id}` | drop armed scenarios, release a held document |
+| `POST /_fake/licence` `{"blocked_by": "no_licence", "setup_incomplete": false}` | what the licence says |
+| `POST /_fake/registry` `{"vat_number": "...", "name": "..."}` | a registry entry for lookups |
+| `GET /_fake/state`, `GET /_fake/calls` | read the state, the calls answered |
+
+A test that can't make a second call can also arm a scenario for a single call with a header, for example
+`X-Fake-Scenario: held; collect_after=2`. `Unreachable` answers a 502 that isn't JSON, which is what a proxy
+in front of a dead instance sends.
+
 ## Deliberately not here
 
 - Settings and settings screens: the instance URL, which series maps to which type, and which shop tax rate
@@ -117,7 +202,8 @@ Only credit a document whose record is issued, because the API credits only what
   classification of products.
 - The full VAT table: exemption reasons per category and per document type (COSMOS-1828). The instance
   publishes it in `documentRules()`.
-- Card payments, payments, reminders, tags, templates, inbound documents.
+- Card payments, payments, reminders, tags, templates, inbound documents. The fake answers these only
+  through `failNextCall()`, and as 404 otherwise.
 
 ## Development
 
@@ -134,3 +220,6 @@ body keys (no undeclared key, every required key sent), query parameters, the fi
 whether every documented error code is known. Refresh the copy with `bin/refresh-openapi [ref]` (default
 `origin/main`), then review the diff. The places where the spec and the instance disagree are listed in
 that test (`UNDECLARED_QUERY`, `UNDOCUMENTED`), and it fails once a gap is fixed upstream.
+`FakeApiContractTest` does the same for the fake. It takes a tour of every endpoint and state the client
+uses and checks every answer against the response schemas, apart from the gaps listed in
+`ResponseValidator::GAPS`, which fail once fixed. It also checks that every error code has the API's shape.
