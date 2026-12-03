@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Recopies the pinned API spec (tests/fixtures/openapi.json) from the
+# timologise.online repository, then runs the contract test against it.
+#
+#   bin/refresh-openapi [ref]          default ref: origin/main
+#   TIMOLOGISE_REPO=/path bin/refresh-openapi origin/TIM-31
+#
+# The repository defaults to ../timologise.online next to this one. Review the
+# diff before committing: a changed spec is a changed contract.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo="${TIMOLOGISE_REPO:-$here/../timologise.online}"
+ref="${1:-origin/main}"
+target="$here/tests/fixtures/openapi.json"
+
+if [[ ! -d "$repo/.git" ]]; then
+    echo "No timologise.online checkout at $repo (set TIMOLOGISE_REPO)." >&2
+    exit 1
+fi
+
+git -C "$repo" fetch --quiet origin
+commit="$(git -C "$repo" rev-parse --short "$ref")"
+git -C "$repo" show "$ref:openapi.json" >| "$target.tmp"
+mv -f "$target.tmp" "$target"
+printf '%s %s\n' "$ref" "$commit" >| "$here/tests/fixtures/openapi.source"
+
+echo "Pinned openapi.json from $ref ($commit)."
+git -C "$here" --no-pager diff --stat -- tests/fixtures/ || true
+
+if command -v php >/dev/null && php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then
+    (cd "$here" && vendor/bin/phpunit --testsuite contract)
+else
+    docker run --rm -v "$here:/app" -w /app --user "$(id -u):$(id -g)" php:8.3-cli vendor/bin/phpunit --testsuite contract
+fi
