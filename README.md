@@ -77,8 +77,13 @@ Only credit a document whose record is issued, because the API credits only what
   - `refused` (draft handed back) and `correctable` → **a person** corrects it on timologise.online. Advancing
     the record again afterwards picks up the ΜΑΡΚ.
   - `no_licence`, `not_authorised`, `issuer_profile_incomplete` → the draft stays a draft, and
-    `needsAttention()` is true. Retrying is safe and resumes once somebody fixes the business.
+    `needsAttention()` is true. Retrying is safe, but only 3 refusals in a row (`blockedLimit` on
+    `DocumentDriver`/`DocumentIssuer`) before the record is Failed with the reason. The count is kept on the
+    record (`blocked_attempts`) and resets on any other answer. Advancing a Failed record once the business
+    is fixed picks it up.
   - `awaiting_payment` (card terminal) → a person. An online shop cannot settle it.
+- **The document's link is the host's.** Nothing here calls `link()` after issuing; call it when you need
+  the public address (it is the same address every time).
 - **Credit notes** come from `POST /invoices/{id}/credit`, which drafts the whole document. You then edit the
   draft down with `PUT` and issue it like any other.
 - **No fiscal data is sent.** `createDraft`/`updateDraft` refuse `number`, `mark` and `issue_date`. The API

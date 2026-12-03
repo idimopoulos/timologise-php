@@ -366,12 +366,13 @@ final class TimologiseClientTest extends TestCase
 
     public function testPingReachesTheInstanceAndNeverThrows(): void
     {
-        $this->http->answer(200, ['data' => [], 'links' => [], 'meta' => []])->answer(401, Api::error('invalid_token'));
+        $this->http->answer(200, ['data' => ['can_issue' => true, 'blocked_by' => null, 'licence' => null]])->answer(401, Api::error('invalid_token'));
 
         $client = Api::client($this->http);
         self::assertTrue($client->ping());
         self::assertFalse($client->ping());
-        self::assertSame('per_page=1', $this->http->requests[0]->getUri()->getQuery());
+        self::assertSame(['GET /licence', 'GET /licence'], $this->http->calls());
+        self::assertSame('', $this->http->requests[0]->getUri()->getQuery());
     }
 
     public function testALinkIsMintedForATransmittedDocument(): void
