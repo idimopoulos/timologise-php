@@ -25,12 +25,17 @@ final class DocumentIssuer
 {
     private readonly DocumentDriver $driver;
 
+    /**
+     * @param int $blockedLimit Business-side refusals in a row before a record is marked Failed
+     *                          (see DocumentDriver); ignored when a driver is given.
+     */
     public function __construct(
         private readonly TimologiseClient $client,
         private readonly DocumentStore $store,
         ?DocumentDriver $driver = null,
+        int $blockedLimit = DocumentDriver::DEFAULT_BLOCKED_LIMIT,
     ) {
-        $this->driver = $driver ?? new DocumentDriver($client);
+        $this->driver = $driver ?? new DocumentDriver($client, $blockedLimit);
     }
 
     /**

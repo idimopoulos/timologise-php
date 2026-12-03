@@ -161,6 +161,17 @@ final class DocumentIssuerTest extends TestCase
         self::assertSame(5, $outcome->retryAfter);
     }
 
+    public function testTheIssuerPassesTheLimitToItsDriver(): void
+    {
+        $issuer = new DocumentIssuer(Api::client($this->http), $this->store, null, 1);
+        $this->http->answer(409, Api::conflict('no_licence', Api::invoice(), 'Buy documents first.'));
+
+        $outcome = $issuer->issue(DocumentRecord::fresh('11.1', 'invoice')->withDraft(41), $this->draft());
+
+        self::assertSame(RecordState::Failed, $outcome->state());
+        self::assertSame(1, $this->store->last()?->blockedAttempts);
+    }
+
     public function testACreditNoteIsDraftedByTheInstanceEditedDownAndIssued(): void
     {
         $note = Api::invoice(['id' => 52, 'invoice_type' => '11.4', 'correlated_invoice_id' => 41]);

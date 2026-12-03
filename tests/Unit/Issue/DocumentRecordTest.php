@@ -34,7 +34,8 @@ final class DocumentRecordTest extends TestCase
         self::assertSame(41, $record->draftId);
         self::assertSame(3, $record->attempts);
         self::assertFalse($record->shaped);
-        self::assertSame(array_merge($stored, ['shaped' => false]), $record->toArray());
+        self::assertSame(0, $record->blockedAttempts, 'The plugin never stored it: none counted yet.');
+        self::assertSame(array_merge($stored, ['shaped' => false, 'blocked_attempts' => 0]), $record->toArray());
     }
 
     public function testAFreshRecordHasNothing(): void
@@ -65,6 +66,13 @@ final class DocumentRecordTest extends TestCase
         self::assertNull($record->failure);
         self::assertNull($record->retryAfter);
         self::assertSame(41, $record->draftId);
+    }
+
+    public function testTheBlockedCountSurvivesStorage(): void
+    {
+        $record = DocumentRecord::fresh('11.1', 'invoice')->withDraft(41)->withBlockedAttempts(2);
+
+        self::assertSame(2, DocumentRecord::fromArray($record->toArray())->blockedAttempts);
     }
 
     public function testAnUnknownStoredStateIsNotTakenForIssued(): void

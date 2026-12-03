@@ -235,8 +235,99 @@ final class DocumentDriverTest extends TestCase
 
         self::assertSame(RecordState::Drafted, $outcome->state());
         self::assertSame('Buy documents first.', $outcome->failure());
+        self::assertSame(1, $outcome->record->blockedAttempts);
         self::assertTrue($outcome->shouldRetry());
         self::assertTrue($outcome->needsAttention());
+    }
+
+    #[DataProvider('businessSide')]
+    public function testABusinessSideRefusalIsNotRetriedForEver(string $code): void
+    {
+        for ($i = 0; $i < 3; $i++) {
+            $this->http->answer(409, Api::conflict($code, Api::invoice(), 'Buy documents first.'));
+        }
+
+        $record = $this->drafted();
+        $states = [];
+
+        for ($i = 0; $i < 3; $i++) {
+            $outcome = $this->driver->advance($record);
+            $record = $outcome->record;
+            $states[] = $outcome->state();
+        }
+
+        self::assertSame([RecordState::Drafted, RecordState::Drafted, RecordState::Failed], $states);
+        self::assertSame('Buy documents first.', $outcome->failure());
+        self::assertSame(3, $outcome->record->blockedAttempts);
+        self::assertFalse($outcome->shouldRetry());
+        self::assertTrue($outcome->needsAttention());
+    }
+
+    public function testTheLimitIsTheHosts(): void
+    {
+        $driver = new DocumentDriver(Api::client($this->http), 1);
+        $this->http->answer(409, Api::conflict('no_licence', Api::invoice(), 'Buy documents first.'));
+
+        self::assertSame(RecordState::Failed, $driver->advance($this->drafted())->state());
+    }
+
+    public function testTheLimitIsAtLeastOne(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new DocumentDriver(Api::client($this->http), 0);
+    }
+
+    public function testDifferentBusinessSideRefusalsCountTogether(): void
+    {
+        $this->http
+            ->answer(409, Api::conflict('no_licence', Api::invoice()))
+            ->answer(409, Api::conflict('not_authorised', Api::invoice()))
+            ->answer(409, Api::conflict('issuer_profile_incomplete', Api::invoice()));
+
+        $record = $this->drafted();
+
+        for ($i = 0; $i < 3; $i++) {
+            $record = $this->driver->advance($record)->record;
+        }
+
+        self::assertSame(RecordState::Failed, $record->state);
+    }
+
+    public function testASuccessResetsTheCount(): void
+    {
+        $this->http->answer(201, ['data' => Api::transmitted()]);
+
+        $outcome = $this->driver->advance($this->drafted()->withBlockedAttempts(2));
+
+        self::assertTrue($outcome->isIssued());
+        self::assertSame(0, $outcome->record->blockedAttempts);
+    }
+
+    public function testAnotherKindOfRefusalResetsTheCount(): void
+    {
+        $this->http
+            ->answer(409, Api::conflict('series_busy', Api::invoice()))
+            ->answer(409, Api::conflict('no_licence', Api::invoice()));
+
+        $waited = $this->driver->advance($this->drafted()->withBlockedAttempts(2));
+        self::assertSame(0, $waited->record->blockedAttempts);
+        self::assertSame(RecordState::Drafted, $waited->state());
+
+        $blocked = $this->driver->advance($waited->record);
+        self::assertSame(1, $blocked->record->blockedAttempts);
+        self::assertSame(RecordState::Drafted, $blocked->state(), 'Counted afresh, so not at the limit.');
+    }
+
+    public function testAFixedBusinessIsPickedUpAfterTheRecordFailed(): void
+    {
+        $this->http->answer(201, ['data' => Api::transmitted()]);
+        $failed = $this->drafted()->withBlockedAttempts(3)->withState(RecordState::Failed, 'Buy documents first.');
+
+        $outcome = $this->driver->advance($failed);
+
+        self::assertTrue($outcome->isIssued());
+        self::assertSame(0, $outcome->record->blockedAttempts);
     }
 
     public function testARefusalWithoutTheDocumentFails(): void

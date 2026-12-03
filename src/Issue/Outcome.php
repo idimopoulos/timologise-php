@@ -63,7 +63,8 @@ final readonly class Outcome
      * business rather than the document: no licence, the provider not
      * authorised, the issuer profile incomplete, bad credentials. Nothing was
      * consumed in those cases, so retrying stays safe and resumes by itself
-     * once somebody fixes it.
+     * once somebody fixes it — up to the driver's limit of refusals in a row,
+     * after which the record is Failed.
      */
     public function needsAttention(): bool
     {
