@@ -190,6 +190,25 @@ final class OpenApi
     }
 
     /**
+     * The status an operation answers a given error code with, if it documents it.
+     */
+    public function statusFor(string $method, string $template, string $code): ?int
+    {
+        $responses = self::map($this->operation($method, $template)['responses'] ?? null);
+
+        foreach ($responses as $status => $response) {
+            $codes = [];
+            $this->collectCodes($response, $codes);
+
+            if (in_array($code, $codes, true)) {
+                return (int) $status;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Every `error.code` anywhere in the spec.
      *
      * @return list<string>

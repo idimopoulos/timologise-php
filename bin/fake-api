@@ -1,0 +1,80 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * The timologise.online fake API as an HTTP server, for browser/Behat tests.
+ *
+ *   vendor/bin/fake-api [host:port]                      starts `php -S` with this file as router
+ *   php -S 0.0.0.0:8099 vendor/timologise/php-client/bin/fake-api
+ *
+ * Point the site's instance URL at http://<host>:<port> (the API is under /api/v1).
+ * Environment:
+ *   TIMOLOGISE_FAKE_STATE   the JSON state file (default: <tmp>/timologise-fake-api.json)
+ *   TIMOLOGISE_FAKE_TOKEN   the owner's key (default: fake-owner-token)
+ *   TIMOLOGISE_FAKE_MEMBER_TOKEN  a member's key (default: fake-member-token)
+ * Control (not part of the real API): POST /_fake/reset, /_fake/scenario, /_fake/fail-next,
+ * /_fake/clear, /_fake/release/{id}, /_fake/licence, /_fake/registry; GET /_fake/state, /_fake/calls;
+ * or an `X-Fake-Scenario: held; collect_after=2` header on the call itself.
+ */
+
+declare(strict_types=1);
+
+use TimologiseOnline\Testing\FakeApi;
+
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+if (PHP_SAPI === 'cli') {
+    $listen = $argv[1] ?? '127.0.0.1:8099';
+    fwrite(STDERR, "timologise.online fake API on http://{$listen} (Ctrl-C to stop)\n");
+    passthru(escapeshellarg(PHP_BINARY) . ' -S ' . escapeshellarg($listen) . ' ' . escapeshellarg(__FILE__), $code);
+    exit($code);
+}
+
+$env = static fn (string $name, string $default): string => is_string(getenv($name)) && getenv($name) !== '' ? (string) getenv($name) : $default;
+$api = FakeApi::inFile(
+    $env('TIMOLOGISE_FAKE_STATE', sys_get_temp_dir() . '/timologise-fake-api.json'),
+    $env('TIMOLOGISE_FAKE_TOKEN', FakeApi::TOKEN),
+    $env('TIMOLOGISE_FAKE_MEMBER_TOKEN', FakeApi::MEMBER_TOKEN),
+);
+
+$headers = [];
+
+foreach ($_SERVER as $key => $value) {
+    if (is_string($value) && str_starts_with((string) $key, 'HTTP_')) {
+        $headers[str_replace('_', '-', substr((string) $key, 5))] = $value;
+    }
+}
+
+$uri = is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '/';
+$path = (string) parse_url($uri, PHP_URL_PATH);
+$body = file_get_contents('php://input');
+
+[$status, $answerHeaders, $answer] = $api->handle(
+    is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET',
+    $path,
+    $_GET,
+    $headers,
+    $body === false ? null : $body,
+);
+
+if ($status === 0) {
+    // Unreachable: what a proxy in front of a dead instance says.
+    http_response_code(502);
+    header('Content-Type: text/html');
+    echo '<html><body><h1>502 Bad Gateway</h1></body></html>';
+
+    return;
+}
+
+http_response_code($status);
+
+foreach ($answerHeaders as $name => $value) {
+    header($name . ': ' . $value);
+}
+
+echo $answer;

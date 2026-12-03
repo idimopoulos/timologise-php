@@ -3,7 +3,12 @@
     "description": "Framework-free client for the timologise.online API: Greek myDATA documents, issued in two resumable steps.",
     "type": "library",
     "license": "proprietary",
-    "keywords": ["mydata", "aade", "invoicing", "timologise"],
+    "keywords": [
+        "mydata",
+        "aade",
+        "invoicing",
+        "timologise"
+    ],
     "require": {
         "php": ">=8.3",
         "ext-json": "*",
@@ -40,5 +45,8 @@
         "lint": "phpcs",
         "fix": "phpcbf"
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "bin": [
+        "bin/fake-api"
+    ]
 }
