@@ -138,7 +138,7 @@ final class FakeHarness
         $draft = [
             'series_id' => $series,
             'external_reference' => $reference,
-            'lines' => [['description' => 'Βιβλίο', 'quantity' => 2, 'unit_price' => '10.00', 'vat_category' => 1]],
+            'lines' => [['description' => 'Βιβλίο', 'quantity' => 2, 'measurement_unit' => 1, 'unit_price' => '10.00', 'vat_category' => 1]],
         ];
 
         return $customer === null ? $draft : $draft + ['customer_id' => $customer];

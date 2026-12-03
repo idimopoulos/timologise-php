@@ -106,7 +106,7 @@ final class FakeServerTest extends TestCase
         self::assertSame(401, $this->http('GET', '/api/v1/licence')[0]);
         self::assertSame(401, $this->http('GET', '/api/v1/licence', null, ['Authorization' => 'Bearer ' . FakeApi::TOKEN])[0], 'The token comes from the environment.');
 
-        $draft = '{"series_id":7,"external_reference":"s:1","lines":[{"description":"x","quantity":1,"unit_price":"5.00","vat_category":1}]}';
+        $draft = '{"series_id":7,"external_reference":"s:1","lines":[{"description":"x","quantity":1,"measurement_unit":1,"unit_price":"5.00","vat_category":1}]}';
         [$status, $created] = $this->http('POST', '/api/v1/invoices', $draft, $auth);
         self::assertSame(201, $status);
         $id = FakeHarness::at($created, 'data.id');

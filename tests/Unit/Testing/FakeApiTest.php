@@ -79,12 +79,28 @@ final class FakeApiTest extends TestCase
         self::assertCount(1, $this->h->fake->documents());
     }
 
-    public function testADraftNeverAcceptsAFiscalNumber(): void
+    public function testAFiscalNumberOrDateSentWithADraftIsIgnored(): void
     {
-        [$status, , , $body] = $this->h->call('POST', '/invoices', FakeHarness::draft($this->retail()) + ['number' => 5]);
+        [$status, , , $body] = $this->h->call('POST', '/invoices', FakeHarness::draft($this->retail()) + ['number' => 5, 'mark' => '1', 'issue_date' => '2020-01-01']);
+
+        self::assertSame(201, $status);
+        self::assertNull(FakeHarness::at($body, 'data.number'));
+        self::assertNull(FakeHarness::at($body, 'data.issue_date'));
+    }
+
+    public function testALineNamesItsUnitAndCategory(): void
+    {
+        [$status, , , $body] = $this->h->call('POST', '/invoices', ['series_id' => $this->retail(), 'lines' => [['description' => 'x', 'quantity' => 1, 'unit_price' => '1']]]);
 
         self::assertSame(422, $status);
-        self::assertArrayHasKey('number', (array) FakeHarness::at($body, 'problems'));
+        self::assertSame(['lines.0.measurement_unit', 'lines.0.vat_category'], array_keys((array) FakeHarness::at($body, 'problems')));
+    }
+
+    public function testAGreekCustomerNeedsAValidAfmAndDefaultsToTheHeadOffice(): void
+    {
+        self::assertSame(422, $this->h->call('POST', '/customers', ['name' => 'A', 'country' => 'GR', 'vat_number' => '094123456'])[0]);
+        self::assertSame(201, $this->h->call('POST', '/customers', ['name' => 'B', 'country' => 'DE', 'vat_number' => '123'])[0], 'Other countries are left to VIES.');
+        self::assertSame(0, FakeHarness::at($this->h->call('POST', '/customers', ['name' => 'C', 'country' => 'GR', 'vat_number' => '094014201'])[3], 'data.branch'));
     }
 
     public function testAHeldDocumentIsCollectedAfterNCalls(): void
@@ -162,6 +178,24 @@ final class FakeApiTest extends TestCase
 
         self::assertSame(422, $status);
         self::assertSame(['A 1.1 document must name its counterparty.'], $body['problems'] ?? null);
+    }
+
+    public function testAnExemptLineSaysWhyAndOnlyAnExemptLine(): void
+    {
+        $retail = $this->retail();
+        $line = ['description' => 'Βιβλίο', 'quantity' => 1, 'measurement_unit' => 1, 'unit_price' => '10.00', 'vat_category' => 7];
+        $zero = ['lines' => [$line]] + FakeHarness::draft($retail, null, 'zero');
+        $id = $this->h->client->createDraft($zero)->id;
+
+        self::assertSame(['Line 1 carries no VAT and must say why (vat_exemption_category).'], FakeHarness::at($this->h->call('POST', "/invoices/{$id}/issue")[3], 'problems'));
+
+        $claimed = ['lines' => [['vat_category' => 1, 'vat_exemption_category' => 1] + $line]] + FakeHarness::draft($retail, null, 'claimed');
+        $other = $this->h->client->createDraft($claimed)->id;
+
+        self::assertSame(422, $this->h->call('POST', "/invoices/{$other}/issue")[0]);
+
+        $this->h->client->updateDraft($id, ['lines' => [['vat_exemption_category' => 14] + $line]] + $zero);
+        self::assertTrue($this->h->client->issue($id)->isTransmitted());
     }
 
     public function testACreditNoteIsA51DraftOfTheWholeDocument(): void

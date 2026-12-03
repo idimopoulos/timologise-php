@@ -235,7 +235,7 @@ final class ProtocolAgainstFakeTest extends TestCase
             return [
                 'series_id' => (int) $this->h->fake->seriesFor('5.1'),
                 'correlated_invoice_id' => $draft->correlatedInvoiceId,
-                'lines' => [['description' => 'Βιβλίο', 'quantity' => 1, 'unit_price' => '10.00', 'vat_category' => 1]],
+                'lines' => [['description' => 'Βιβλίο', 'quantity' => 1, 'measurement_unit' => 1, 'unit_price' => '10.00', 'vat_category' => 1]],
             ];
         };
 

@@ -1127,10 +1127,11 @@ final class FakeApi
         $problems = [];
         $name = $body['name'] ?? null;
         $country = $body['country'] ?? null;
-        $branch = $body['branch'] ?? null;
+        // The API fills in the head office (branch 0) when none is sent.
+        $branch = $body['branch'] ?? 0;
         $vat = $body['vat_number'] ?? null;
 
-        if (!is_string($name) || trim($name) === '') {
+        if (!is_string($name) || trim($name) === '' || mb_strlen($name) > 255) {
             $problems['name'] = ['The name field is required.'];
         }
 
@@ -1144,6 +1145,9 @@ final class FakeApi
 
         if ($vat !== null && !is_string($vat)) {
             $problems['vat_number'] = ['The vat number field must be a string.'];
+        } elseif (is_string($vat) && $vat !== '' && $country === 'GR' && !self::validGreekVat($vat)) {
+            // Only for Greece; other member states are left to VIES.
+            $problems['vat_number'] = ['The VAT number is not a valid Greek ΑΦΜ.'];
         }
 
         if ($problems !== [] || !is_string($name) || !is_string($country) || !is_int($branch)) {
@@ -1656,12 +1660,6 @@ final class FakeApi
             $problems['external_reference'] = ['The external reference field must be a string of at most 128 characters.'];
         }
 
-        foreach (['number', 'mark', 'issue_date'] as $forbidden) {
-            if (array_key_exists($forbidden, $body)) {
-                $problems[$forbidden] = ["The {$forbidden} field is prohibited: the instance sets it when the document is issued."];
-            }
-        }
-
         $lines = $body['lines'] ?? null;
 
         if (!is_array($lines) || $lines === []) {
@@ -1678,6 +1676,10 @@ final class FakeApi
 
             if (!is_string($line['description'] ?? null) || $line['description'] === '') {
                 $problems["lines.{$i}.description"] = ['The description field is required.'];
+            }
+
+            if (!in_array($line['measurement_unit'] ?? null, [1, 2, 3, 4, 5, 6, 7], true)) {
+                $problems["lines.{$i}.measurement_unit"] = ['The measurement unit field is required.'];
             }
 
             if (!is_numeric($line['quantity'] ?? null) || (float) $line['quantity'] <= 0) {
@@ -1726,9 +1728,16 @@ final class FakeApi
             $problems[] = sprintf('The counterparty of a %s document must have a VAT number.', $type);
         }
 
+        // As DocumentValidator: category 7 is the exemption, and says why;
+        // no other category may claim an exemption.
         foreach ($document['lines'] as $i => $line) {
-            if (($line['vat_category'] ?? null) === VatCategories::NO_VAT && empty($line['vat_exemption_category'])) {
+            $exempt = ($line['vat_category'] ?? null) === VatCategories::NO_VAT;
+            $claimed = ($line['vat_exemption_category'] ?? null) !== null;
+
+            if ($exempt && !$claimed) {
                 $problems[] = sprintf('Line %d carries no VAT and must say why (vat_exemption_category).', $i + 1);
+            } elseif (!$exempt && $claimed) {
+                $problems[] = sprintf('Line %d charges VAT and cannot claim an exemption.', $i + 1);
             }
         }
 
