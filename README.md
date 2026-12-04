@@ -89,7 +89,8 @@ Only credit a document whose record is issued, because the API credits only what
 - **The document's link is the host's.** Nothing here calls `link()` after issuing; call it when you need
   the public address (it is the same address every time).
 - **Credit notes** come from `POST /invoices/{id}/credit`, which drafts the whole document. You then edit the
-  draft down with `PUT` and issue it like any other.
+  draft down with `PUT` and issue it like any other. A credit note whose edit failed (the callback threw, the
+  `PUT` was refused) is edited again on the next call, never issued whole.
 - **No fiscal data is sent.** `createDraft`/`updateDraft` refuse `number`, `mark` and `issue_date`. The API
   numbers and dates a document when it is issued.
 - **Nothing is logged.** Payloads hold customer PII. Exceptions carry the API's `error.detail` and never the request.
