@@ -1374,7 +1374,7 @@ final class FakeApi
             return $this->createSeries($body);
         }
 
-        $key = $segments[1] ?? '';
+        $key = implode('', array_slice($segments, 1, 1));
 
         if (!ctype_digit($key) || !isset($this->series[(int) $key])) {
             return self::notFound();
