@@ -93,8 +93,12 @@ final class DocumentIssuer
      *
      * @param int                                        $originalId The document being credited; it must carry a ΜΑΡΚ.
      * @param (callable(Invoice): ?array<string, mixed>)|null $edit
+     * @param int|null                                   $seriesId   The series of the credit type
+     *     (DocumentType::creditNoteFor() of the original) to number it from; null takes the
+     *     business's first one. Only sent with the first call: a repeat finds the draft by its
+     *     external reference.
      */
-    public function credit(DocumentRecord $record, int $originalId, string $externalReference, ?callable $edit = null): Outcome
+    public function credit(DocumentRecord $record, int $originalId, string $externalReference, ?callable $edit = null, ?int $seriesId = null): Outcome
     {
         if ($record->isIssued()) {
             return new Outcome($record);
@@ -106,7 +110,7 @@ final class DocumentIssuer
 
         try {
             if ($record->draftId === null) {
-                $created = $this->client->credit($originalId, $externalReference);
+                $created = $this->client->credit($originalId, $externalReference, $seriesId);
                 $record = $this->drafted($record, $created);
 
                 if ($record->isIssued()) {

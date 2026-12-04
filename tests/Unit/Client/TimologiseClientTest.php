@@ -141,6 +141,19 @@ final class TimologiseClientTest extends TestCase
         self::assertSame('{"external_reference":"wc:shop.example:refund-9"}', (string) $this->http->requests[1]->getBody());
     }
 
+    public function testACreditCanNameItsSeries(): void
+    {
+        $this->http->answer(201, ['data' => Api::invoice(['invoice_type' => '5.1'])]);
+        $this->http->answer(201, ['data' => Api::invoice(['invoice_type' => '11.4'])]);
+
+        $client = Api::client($this->http);
+        $client->credit(41, 'wc:shop.example:refund-9', 12);
+        $client->credit(42, null, 13);
+
+        self::assertSame('{"external_reference":"wc:shop.example:refund-9","series_id":12}', (string) $this->http->requests[0]->getBody());
+        self::assertSame('{"series_id":13}', (string) $this->http->requests[1]->getBody());
+    }
+
     public function testTheSeriesAreReadWithTheirType(): void
     {
         $this->http->answer(200, ['data' => [

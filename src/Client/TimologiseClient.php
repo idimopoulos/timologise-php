@@ -131,15 +131,26 @@ final class TimologiseClient
      * Drafts a credit note for the whole of a transmitted document. Crediting
      * part of it is updateDraft() on the result before issuing it.
      *
+     * The credit type follows the original: a retail receipt (11.x) is credited
+     * by an 11.4, anything else by a correlated 5.1.
+     *
      * @param string|null $externalReference Makes a repeat answer with the first credit note.
+     * @param int|null    $seriesId          The series to number it from: an active series of the
+     *                                       credit type. Null takes the business's first one.
      */
-    public function credit(int $id, ?string $externalReference = null): Invoice
+    public function credit(int $id, ?string $externalReference = null, ?int $seriesId = null): Invoice
     {
-        return $this->invoice(
-            'POST',
-            'invoices/' . self::id($id) . '/credit',
-            $externalReference === null ? null : ['external_reference' => $externalReference],
-        );
+        $body = [];
+
+        if ($externalReference !== null) {
+            $body['external_reference'] = $externalReference;
+        }
+
+        if ($seriesId !== null) {
+            $body['series_id'] = $seriesId;
+        }
+
+        return $this->invoice('POST', 'invoices/' . self::id($id) . '/credit', $body === [] ? null : $body);
     }
 
     public function getInvoice(int $id): Invoice
@@ -508,8 +519,8 @@ final class TimologiseClient
             return $error['code'];
         }
 
-        // Laravel's own answers ({message} only) for a missing record and an
-        // owner-only route.
+        // A bare 404/403: what an instance from before TIM-119 sends for a
+        // missing record and an owner-only route.
         return match ($status) {
             404 => ErrorCode::NotFound->value,
             403 => ErrorCode::Forbidden->value,

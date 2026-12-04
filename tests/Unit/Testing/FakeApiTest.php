@@ -198,7 +198,7 @@ final class FakeApiTest extends TestCase
         self::assertTrue($this->h->client->issue($id)->isTransmitted());
     }
 
-    public function testACreditNoteIsA51DraftOfTheWholeDocument(): void
+    public function testACreditNoteIsADraftOfTheWholeDocumentTypedAfterTheOriginal(): void
     {
         $c = $this->h->client;
         $original = $c->createDraft(FakeHarness::draft($this->retail()))->id;
@@ -206,11 +206,130 @@ final class FakeApiTest extends TestCase
 
         $note = $c->credit($original, 'refund-1');
 
-        self::assertSame('5.1', $note->invoiceType, 'The instance credits a retail receipt with a 5.1 too.');
+        self::assertSame('11.4', $note->invoiceType, 'A retail receipt is credited by an 11.4.');
         self::assertSame($original, $note->correlatedInvoiceId);
         self::assertSame('draft', $note->state);
         self::assertSame($c->getInvoice($original)->totalValue, $note->totalValue);
         self::assertSame($note->id, $c->credit($original, 'refund-1')->id);
+
+        $customer = $c->upsertCustomer(['name' => 'B', 'country' => 'GR', 'vat_number' => '090000045', 'branch' => 0]);
+        $invoice = $c->createDraft(FakeHarness::draft((int) $this->h->fake->seriesFor('1.1'), $customer->id, 'order-2'))->id;
+        $c->issue($invoice);
+
+        $credit = $c->credit($invoice, 'refund-2');
+
+        self::assertSame('5.1', $credit->invoiceType, 'An invoice is credited by a correlated 5.1.');
+        self::assertSame($invoice, $credit->correlatedInvoiceId);
+        self::assertSame('PI-1', $c->issue($credit->id)->number);
+    }
+
+    public function testACreditIsNumberedFromTheNamedSeriesOrTheFirstOfItsType(): void
+    {
+        $c = $this->h->client;
+        $first = (int) $this->h->fake->seriesFor('11.4');
+        $second = $c->createSeries('11.4', 'PLB')->id;
+
+        $receipt = $c->createDraft(FakeHarness::draft($this->retail()))->id;
+        $c->issue($receipt);
+
+        self::assertSame('PLB-1', $c->issue($c->credit($receipt, 'refund-1', $second)->id)->number);
+        self::assertSame('PLA-1', $c->issue($c->credit($receipt, 'refund-2')->id)->number, 'Without one, the first series of the credit type.');
+
+        $c->archiveSeries($first);
+        self::assertSame('PLB-2', $c->issue($c->credit($receipt, 'refund-3')->id)->number, 'An archived series is passed over.');
+    }
+
+    public function testACreditSeriesMustBeAnActiveSeriesOfTheCreditType(): void
+    {
+        $c = $this->h->client;
+        $receipt = $c->createDraft(FakeHarness::draft($this->retail()))->id;
+        $c->issue($receipt);
+        $archived = $c->createSeries('11.4', 'PLX')->id;
+        $c->archiveSeries($archived);
+
+        $wrong = [
+            'another type' => $this->h->fake->seriesFor('5.1'),
+            'archived' => $archived,
+            'unknown' => 999,
+            'not a number' => 'PLA',
+        ];
+
+        foreach ($wrong as $case => $series) {
+            [$status, , , $body] = $this->h->call('POST', "/invoices/{$receipt}/credit", ['external_reference' => "r-{$case}", 'series_id' => $series]);
+
+            self::assertSame(422, $status, $case);
+            self::assertSame('validation_failed', FakeHarness::at($body, 'error.code'), $case);
+            self::assertSame(['The series must be an active 11.4 series of this business.'], FakeHarness::at($body, 'problems.series_id'), $case);
+        }
+
+        self::assertCount(1, $this->h->fake->documents(), 'Nothing was drafted.');
+    }
+
+    public function testWithoutASeriesOfTheCreditTypeThereIsNoCredit(): void
+    {
+        $this->h->fake->reset([['id' => 1, 'code' => 'ALP', 'invoice_type' => '11.1'], ['id' => 2, 'code' => 'PI', 'invoice_type' => '5.1']]);
+        $c = $this->h->client;
+        $receipt = $c->createDraft(FakeHarness::draft(1))->id;
+        $c->issue($receipt);
+
+        try {
+            $c->credit($receipt, 'refund-1');
+            self::fail('No 11.4 series.');
+        } catch (TimologiseException $e) {
+            self::assertTrue($e->is(ErrorCode::NoCreditSeries));
+        }
+    }
+
+    public function testAThirdCountryCounterpartyNeedsNoVatNumberOn13And23(): void
+    {
+        $c = $this->h->client;
+        $abroad = $c->upsertCustomer(['name' => 'University of Somewhere', 'country' => 'US', 'branch' => 0])->id;
+
+        foreach (['2.3', '1.3'] as $i => $type) {
+            $id = $c->createDraft(FakeHarness::draft((int) $this->h->fake->seriesFor($type), $abroad, "abroad-{$i}"))->id;
+            self::assertTrue($c->issue($id)->isTransmitted(), $type);
+        }
+
+        $note = $c->credit($id, 'refund-abroad');
+        self::assertSame('5.1', $note->invoiceType);
+        self::assertTrue($c->issue($note->id)->isTransmitted(), 'A 5.1 against a VAT-less 1.3 is issued too.');
+    }
+
+    public function testEverywhereElseTheCounterpartyNeedsAVatNumber(): void
+    {
+        $c = $this->h->client;
+        $cases = [
+            'a 2.3 to Greece' => ['2.3', 'GR'],
+            'a 1.3 to a member state' => ['1.3', 'DE'],
+            'a 2.1 abroad' => ['2.1', 'US'],
+            'a 2.2 abroad' => ['2.2', 'US'],
+            'a 1.1 abroad' => ['1.1', 'US'],
+            'a 1.2 abroad' => ['1.2', 'CH'],
+        ];
+
+        foreach ($cases as $case => [$type, $country]) {
+            $customer = $c->upsertCustomer(['name' => 'No VAT', 'country' => $country, 'branch' => 0])->id;
+            $id = $c->createDraft(FakeHarness::draft((int) $this->h->fake->seriesFor($type), $customer, $case))->id;
+
+            [$status, , , $body] = $this->h->call('POST', "/invoices/{$id}/issue");
+
+            self::assertSame(422, $status, $case);
+            self::assertSame('not_issuable', FakeHarness::at($body, 'error.code'), $case);
+            self::assertSame([sprintf('A %s document requires a counterparty with a VAT number.', $type)], $body['problems'] ?? null, $case);
+        }
+    }
+
+    public function testTheDocumentRulesSayWhereAVatNumberIsOptional(): void
+    {
+        $types = $this->h->client->documentRules()['types'] ?? [];
+        self::assertIsArray($types);
+
+        foreach ($types as $type => $rules) {
+            self::assertIsArray($rules);
+            self::assertSame(in_array($type, ['1.3', '2.3'], true), $rules['counterparty_vat_optional_outside_eu'] ?? null, (string) $type);
+        }
+
+        self::assertArrayHasKey('2.3', $types);
     }
 
     public function testSeriesFollowTheTim31Rules(): void

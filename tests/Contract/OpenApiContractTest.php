@@ -42,12 +42,11 @@ final class OpenApiContractTest extends TestCase
     ];
 
     /** Codes the client names itself; the API never sends them in `error.code`. */
-    private const CLIENT_NAMED = ['not_configured', 'unreachable', 'invalid_response', 'not_found', 'forbidden'];
+    private const CLIENT_NAMED = ['not_configured', 'unreachable', 'invalid_response'];
 
     /** Codes the instance sends that the spec does not document. */
     private const UNDOCUMENTED = [
-        'method_not_allowed', // ApiFallbackController
-        'invalid_vat_number', // CustomerController::lookup, 422 with its own code
+        'forbidden', // TIM-119 documents it, but the series writes (TIM-31) were generated before it
     ];
 
     private static ?OpenApi $spec = null;

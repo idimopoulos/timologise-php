@@ -176,8 +176,9 @@ final class FakeApiContractTest extends TestCase
             foreach (array_keys(is_array($responses) ? $responses : []) as $status) {
                 // 503 (registry) and 502 (send) only come from the outside world: see the
                 // error-code test. 401 and 429 are answered before routing, the same for
-                // every operation, and toured once on GET /licence.
-                if (in_array((int) $status, [401, 429, 502, 503], true)) {
+                // every operation, and toured once on GET /licence. 405 is the fallback's,
+                // the same for every address, and toured once on DELETE /licence.
+                if (in_array((int) $status, [401, 405, 429, 502, 503], true)) {
                     continue;
                 }
 
@@ -247,8 +248,8 @@ final class FakeApiContractTest extends TestCase
             }
         }
 
-        // Undocumented in the spec, produced by the fake's own rules.
-        self::assertEqualsCanonicalizing(['method_not_allowed', 'invalid_vat_number', 'not_found'], $unplaced);
+        // Every code is documented somewhere since TIM-119.
+        self::assertSame([], $unplaced);
         $h->call('DELETE', '/licence');
         $h->call('GET', '/customers/lookup', null, ['vat_number' => '123456789']);
         $h->call('GET', '/nowhere');

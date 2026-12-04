@@ -7,6 +7,7 @@ namespace TimologiseOnline\Testing;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use TimologiseOnline\Document\DocumentType;
 use TimologiseOnline\Document\EuVatTerritory;
 use TimologiseOnline\Tax\VatCategories;
 
@@ -72,6 +73,9 @@ final class FakeApi
         '11.3', '11.4', '11.5', '13.1', '13.2', '13.3', '13.4', '13.30', '13.31', '14.1', '14.2', '14.3', '14.4',
         '14.5', '14.30', '14.31', '15.1', '16.1', '17.1', '17.2', '17.3', '17.4', '17.5', '17.6',
     ];
+
+    /** Types whose counterparty outside Greece and the EU may have no VAT number (TIM-122). */
+    private const VAT_OPTIONAL_OUTSIDE_EU = ['1.3', '2.3'];
 
     private const ORIGIN = 'https://fake.timologise.online';
 
@@ -714,7 +718,7 @@ final class FakeApi
     private function invoiceRoute(string $method, array $segments, array $body): array
     {
         if (!ctype_digit($segments[1]) || !isset($this->documents[(int) $segments[1]])) {
-            return self::notFound('Invoice', $segments[1]);
+            return self::notFound();
         }
 
         $id = (int) $segments[1];
@@ -1016,22 +1020,34 @@ final class FakeApi
             }
         }
 
-        // The instance numbers every credit note from its first 5.1 series,
-        // a retail receipt's included.
-        $series = null;
+        $original = $this->documents[$id];
+        $creditType = DocumentType::creditNoteFor($this->series[$original['series_id']]['invoice_type'] ?? '');
+        $requested = $body['series_id'] ?? null;
 
-        foreach ($this->series as $row) {
-            if ($row['invoice_type'] === '5.1') {
-                $series = $row['id'];
-                break;
+        // TIM-121: the credit type follows the original (11.x → 11.4, the rest
+        // → 5.1), and a host may name the series to number it from.
+        if ($requested !== null) {
+            $row = is_int($requested) ? ($this->series[$requested] ?? null) : null;
+
+            if ($row === null || $row['archived'] || $row['invoice_type'] !== $creditType) {
+                return self::validation(['series_id' => [sprintf('The series must be an active %s series of this business.', $creditType)]]);
+            }
+
+            $series = $row['id'];
+        } else {
+            $series = null;
+
+            foreach ($this->series as $row) {
+                if ($row['invoice_type'] === $creditType && !$row['archived']) {
+                    $series = $row['id'];
+                    break;
+                }
             }
         }
 
         if ($series === null) {
             return $this->conflict($id, 'no_credit_series', 'There is no credit note series (5.1) to number a credit note from.');
         }
-
-        $original = $this->documents[$id];
 
         if ($original['state'] !== 'transmitted') {
             return $this->conflict($id, 'not_creditable', self::OUR_FAULT);
@@ -1276,7 +1292,10 @@ final class FakeApi
 
         foreach ($this->series as $series) {
             if (!$series['archived']) {
-                $types[$series['invoice_type']] = ['counterparty' => !str_starts_with($series['invoice_type'], '11.')];
+                $types[$series['invoice_type']] = [
+                    'counterparty' => !str_starts_with($series['invoice_type'], '11.'),
+                    'counterparty_vat_optional_outside_eu' => in_array($series['invoice_type'], self::VAT_OPTIONAL_OUTSIDE_EU, true),
+                ];
             }
         }
 
@@ -1332,9 +1351,9 @@ final class FakeApi
             return count($segments) <= 3 ? self::methodNotAllowed() : self::error(404, 'not_found', 'There is no such endpoint.');
         }
 
-        // Owners only: Laravel's own 403, which carries no error code.
+        // Owners only: `forbidden` in the error envelope (TIM-119).
         if (!$owner) {
-            return self::json(403, ['message' => 'This action is unauthorized.']);
+            return self::error(403, 'forbidden', 'This action is unauthorized.');
         }
 
         if ($segments === ['series']) {
@@ -1344,7 +1363,7 @@ final class FakeApi
         $key = $segments[1] ?? '';
 
         if (!ctype_digit($key) || !isset($this->series[(int) $key])) {
-            return self::notFound('Series', $key);
+            return self::notFound();
         }
 
         $id = (int) $key;
@@ -1624,7 +1643,7 @@ final class FakeApi
         }
 
         if ($fail['code'] === 'not_found' && $fail['status'] === 404 && $id !== null) {
-            return self::notFound('Invoice', (string) $id);
+            return self::notFound();
         }
 
         return self::error($fail['status'], $fail['code'], $fail['detail'], [], $headers);
@@ -1724,8 +1743,8 @@ final class FakeApi
             }
         } elseif ($customer === null) {
             $problems[] = sprintf('A %s document must name its counterparty.', $type);
-        } elseif ($customer['vat_number'] === null) {
-            $problems[] = sprintf('The counterparty of a %s document must have a VAT number.', $type);
+        } elseif ($customer['vat_number'] === null && !$this->identifiedWithoutVat($type, $original, $customer)) {
+            $problems[] = sprintf('A %s document requires a counterparty with a VAT number.', $type);
         }
 
         // As DocumentValidator: category 7 is the exemption, and says why;
@@ -1742,6 +1761,26 @@ final class FakeApi
         }
 
         return $problems;
+    }
+
+    /**
+     * Whether a counterparty without a VAT number is identified enough (TIM-122):
+     * on a 1.3/2.3, or a credit note against one, to a country outside Greece
+     * and the EU, a name and a country are. A blank country never is.
+     *
+     * @param Doc|null    $original The document a credit note credits.
+     * @param CustomerRow $customer
+     */
+    private function identifiedWithoutVat(string $type, ?array $original, array $customer): bool
+    {
+        if ($original !== null) {
+            $type = $this->series[$original['series_id']]['invoice_type'] ?? $type;
+        }
+
+        return in_array($type, self::VAT_OPTIONAL_OUTSIDE_EU, true)
+            && trim($customer['name']) !== ''
+            && trim($customer['country']) !== ''
+            && !EuVatTerritory::contains($customer['country']);
     }
 
     /**
@@ -1822,7 +1861,7 @@ final class FakeApi
      */
     private function conflict(int $id, string $code, string $detail, array $headers = []): array
     {
-        return self::error(409, $code, $detail, ['invoice' => $this->invoiceResource($this->documents[$id], false)], $headers);
+        return self::error(409, $code, $detail, ['invoice' => $this->invoiceResource($this->documents[$id])], $headers);
     }
 
     // ============================================================ resources
@@ -1989,13 +2028,14 @@ final class FakeApi
     }
 
     /**
-     * Laravel's own answer for a missing model: no error code.
+     * A missing record: `not_found` in the error envelope, naming no model
+     * class (TIM-119).
      *
      * @return Answer
      */
-    private static function notFound(string $model, string $id): array
+    private static function notFound(): array
     {
-        return self::json(404, ['message' => sprintf('No query results for model [App\\Models\\%s] %s', $model, $id)]);
+        return self::error(404, 'not_found', 'Nothing with that id exists for this business.');
     }
 
     /**
