@@ -71,6 +71,8 @@ final class FakeApiContractTest extends TestCase
         $c->updateDraft($note->id, FakeHarness::draft((int) $f->seriesFor('5.1'), $customer->id, 'ignored'));
         $h->call('POST', '/invoices/999/credit');
         $c->credit($draft->id);
+        $h->call('POST', "/invoices/{$draft->id}/credit", ['series_id' => 999]);
+        $c->credit($draft->id, 'test:refund-2', (int) $f->seriesFor('11.4'));
         $h->call('DELETE', "/invoices/{$note->id}");
 
         // An invoice and the refusals around it.

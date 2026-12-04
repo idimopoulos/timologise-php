@@ -259,10 +259,18 @@ final class FakeApiTest extends TestCase
 
             self::assertSame(422, $status, $case);
             self::assertSame('validation_failed', FakeHarness::at($body, 'error.code'), $case);
-            self::assertSame(['The series must be an active 11.4 series of this business.'], FakeHarness::at($body, 'problems.series_id'), $case);
+            self::assertSame(
+                [$case === 'not a number' ? 'The series id field must be an integer.' : 'series_id must name an active 11.4 series of this business: a 11.1 is credited with a 11.4.'],
+                FakeHarness::at($body, 'problems.series_id'),
+                $case,
+            );
         }
 
         self::assertCount(1, $this->h->fake->documents(), 'Nothing was drafted.');
+
+        $c->credit($receipt, 'refund-1');
+        [$status] = $this->h->call('POST', "/invoices/{$receipt}/credit", ['external_reference' => 'refund-1', 'series_id' => $archived]);
+        self::assertSame(422, $status, 'The series is checked before a repeat is answered.');
     }
 
     public function testWithoutASeriesOfTheCreditTypeThereIsNoCredit(): void

@@ -1010,6 +1010,29 @@ final class FakeApi
             return self::validation(['external_reference' => ['The external reference field must be a string of at most 128 characters.']]);
         }
 
+        // TIM-121: the credit type follows the original (11.x → 11.4, the rest
+        // → 5.1), and a host may name the series to number it from. Validated
+        // before a repeat is looked up, as the instance's request rules are.
+        $original = $this->documents[$id];
+        $originalType = $this->series[$original['series_id']]['invoice_type'] ?? '';
+        $creditType = DocumentType::creditNoteFor($originalType);
+        $requested = $body['series_id'] ?? null;
+
+        if ($requested !== null && !is_int($requested)) {
+            return self::validation(['series_id' => ['The series id field must be an integer.']]);
+        }
+
+        $row = $requested === null ? null : ($this->series[$requested] ?? null);
+
+        if ($requested !== null && ($row === null || $row['archived'] || $row['invoice_type'] !== $creditType)) {
+            return self::validation(['series_id' => [sprintf(
+                'series_id must name an active %s series of this business: a %s is credited with a %s.',
+                $creditType,
+                $originalType,
+                $creditType,
+            )]]);
+        }
+
         if (is_string($reference)) {
             foreach ($this->documents as $document) {
                 if ($document['external_reference'] === $reference) {
@@ -1020,33 +1043,24 @@ final class FakeApi
             }
         }
 
-        $original = $this->documents[$id];
-        $creditType = DocumentType::creditNoteFor($this->series[$original['series_id']]['invoice_type'] ?? '');
-        $requested = $body['series_id'] ?? null;
-
-        // TIM-121: the credit type follows the original (11.x → 11.4, the rest
-        // → 5.1), and a host may name the series to number it from.
-        if ($requested !== null) {
-            $row = is_int($requested) ? ($this->series[$requested] ?? null) : null;
-
-            if ($row === null || $row['archived'] || $row['invoice_type'] !== $creditType) {
-                return self::validation(['series_id' => [sprintf('The series must be an active %s series of this business.', $creditType)]]);
-            }
-
+        if ($row !== null) {
             $series = $row['id'];
         } else {
+            // The first active series of the credit type, by id.
             $series = null;
+            $ids = array_keys($this->series);
+            sort($ids);
 
-            foreach ($this->series as $row) {
-                if ($row['invoice_type'] === $creditType && !$row['archived']) {
-                    $series = $row['id'];
+            foreach ($ids as $candidate) {
+                if ($this->series[$candidate]['invoice_type'] === $creditType && !$this->series[$candidate]['archived']) {
+                    $series = $candidate;
                     break;
                 }
             }
         }
 
         if ($series === null) {
-            return $this->conflict($id, 'no_credit_series', 'There is no credit note series (5.1) to number a credit note from.');
+            return $this->conflict($id, 'no_credit_series', sprintf('There is no credit note series (%s) to number a credit note from.', $creditType));
         }
 
         if ($original['state'] !== 'transmitted') {

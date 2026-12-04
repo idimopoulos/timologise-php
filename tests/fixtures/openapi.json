@@ -5517,7 +5517,7 @@
         "/invoices/{invoice}/credit": {
             "post": {
                 "operationId": "invoice.credit",
-                "description": "A draft crediting the whole of it, which is the common case; crediting\npart of it is editing that draft down and issuing it. Nothing is\ntransmitted here and no number is taken -- this is the same two-stage\nshape as everything else, and the second stage is `issue`.\n\nAn optional `external_reference` (a refund's id, say) makes a repeat\nanswer **200** with the credit note the first call made. A reference\nalready given to a different document is refused with 409\n`external_reference_in_use` rather than answered with something that is\nnot this credit note.",
+                "description": "A draft crediting the whole of it, which is the common case; crediting\npart of it is editing that draft down and issuing it. Nothing is\ntransmitted here and no number is taken -- this is the same two-stage\nshape as everything else, and the second stage is `issue`.\n\nThe type follows the document credited (TIM-121): a receipt (11.x) is\ncredited with a retail credit note, **11.4**; anything else with a\ncorrelated credit note, **5.1**. Both name the document they credit.\n\n`series_id` chooses the series it is numbered from. It must be one of\nthis business's series, not archived, and of that credit type, or the\nanswer is 422 with an error on `series_id`. Without it, the business's\nfirst active series of the type numbers it, and a business with none\nanswers 409 `no_credit_series`.\n\nAn optional `external_reference` (a refund's id, say) makes a repeat\nanswer **200** with the credit note the first call made. A reference\nalready given to a different document is refused with 409\n`external_reference_in_use` rather than answered with something that is\nnot this credit note.",
                 "summary": "Raise a credit note against a transmitted document",
                 "tags": [
                     "Invoice"
@@ -5545,6 +5545,13 @@
                                             "null"
                                         ],
                                         "maxLength": 128
+                                    },
+                                    "series_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "The series to number the credit note from: this business's,\nnot archived, and of the type the document is credited with.\nAnother business's series is not in this database at all."
                                     }
                                 }
                             }
@@ -5647,8 +5654,7 @@
                                                             "const": "no_credit_series"
                                                         },
                                                         "detail": {
-                                                            "type": "string",
-                                                            "const": "There is no credit note series (5.1) to number a credit note from."
+                                                            "type": "string"
                                                         }
                                                     },
                                                     "required": [
