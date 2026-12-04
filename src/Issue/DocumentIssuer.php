@@ -120,7 +120,7 @@ final class DocumentIssuer
                 $created = null;
             }
 
-            if (!$record->shaped && $record->state === RecordState::Drafted) {
+            if (self::stillToEdit($record)) {
                 if ($edit !== null) {
                     $current = $created ?? $this->client->getInvoice((int) $record->draftId);
                     $payload = $edit($current);
@@ -138,6 +138,22 @@ final class DocumentIssuer
         }
 
         return $this->advance($record);
+    }
+
+    /**
+     * Whether a credit note's draft still has to be cut down before it is issued.
+     *
+     * A draft not yet edited, and also one that failed before it was ever
+     * numbered (its edit was refused, or the host could not state the refund):
+     * the next run must edit it again, or it would be issued as the whole
+     * original. A failure after numbering (correctable) is past editing here.
+     */
+    private static function stillToEdit(DocumentRecord $record): bool
+    {
+        return !$record->shaped
+            && $record->draftId !== null
+            && $record->number === null
+            && in_array($record->state, [RecordState::Drafted, RecordState::Failed], true);
     }
 
     /**
