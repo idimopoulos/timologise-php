@@ -42,12 +42,11 @@ final class OpenApiContractTest extends TestCase
     ];
 
     /** Codes the client names itself; the API never sends them in `error.code`. */
-    private const CLIENT_NAMED = ['not_configured', 'unreachable', 'invalid_response', 'not_found', 'forbidden'];
+    private const CLIENT_NAMED = ['not_configured', 'unreachable', 'invalid_response'];
 
     /** Codes the instance sends that the spec does not document. */
     private const UNDOCUMENTED = [
-        'method_not_allowed', // ApiFallbackController
-        'invalid_vat_number', // CustomerController::lookup, 422 with its own code
+        'forbidden', // TIM-119 documents it, but the series writes (TIM-31) were generated before it
     ];
 
     private static ?OpenApi $spec = null;
@@ -86,6 +85,7 @@ final class OpenApiContractTest extends TestCase
             'collect' => [static fn (TimologiseClient $c) => $c->collect(41), 'POST', '/invoices/{invoice}/collect', Invoice::class],
             'credit' => [static fn (TimologiseClient $c) => $c->credit(41, 'wc:shop.example:refund-9'), 'POST', '/invoices/{invoice}/credit', Invoice::class],
             'credit, no reference' => [static fn (TimologiseClient $c) => $c->credit(41), 'POST', '/invoices/{invoice}/credit', Invoice::class],
+            'credit, with a series' => [static fn (TimologiseClient $c) => $c->credit(41, 'wc:shop.example:refund-9', 12), 'POST', '/invoices/{invoice}/credit', Invoice::class],
             'get invoice' => [static fn (TimologiseClient $c) => $c->getInvoice(41), 'GET', '/invoices/{invoice}', Invoice::class],
             'find by reference' => [static fn (TimologiseClient $c) => $c->findByExternalReference('wc:shop.example:order-1'), 'GET', '/invoices', Invoice::class],
             'link' => [static fn (TimologiseClient $c) => $c->link(41), 'POST', '/invoices/{invoice}/link', DocumentLink::class],

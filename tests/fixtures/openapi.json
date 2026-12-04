@@ -81,8 +81,7 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -110,8 +109,7 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -140,8 +138,7 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -224,6 +221,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -337,8 +337,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -366,8 +375,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -395,8 +413,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -482,6 +509,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -551,8 +581,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -580,8 +619,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -610,8 +658,7 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -694,6 +741,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -781,8 +831,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -810,8 +869,17 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -840,8 +908,7 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -855,7 +922,86 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "The request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "not_issuable"
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "const": "The document cannot be issued as it stands."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "array",
+                                                    "description": "Every reason, each a sentence naming one thing to fix.",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -927,6 +1073,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -1144,6 +1293,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -1271,6 +1423,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -1460,7 +1615,78 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "The request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "invalid_vat_number"
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "const": "\u039f \u0391\u03a6\u039c \u03b4\u03b5\u03bd \u03b5\u03af\u03bd\u03b1\u03b9 \u03ad\u03b3\u03ba\u03c5\u03c1\u03bf\u03c2 \u2014 \u03b5\u03bb\u03ad\u03b3\u03be\u03c4\u03b5 \u03c4\u03bf \u03c8\u03b7\u03c6\u03af\u03bf \u03b5\u03bb\u03ad\u03b3\u03c7\u03bf\u03c5."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "error"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "description": "No key, a key nobody recognises, or one past its expiry. Nothing was done; send a valid key.",
@@ -1529,6 +1755,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -1639,6 +1868,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -1794,6 +2026,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -1898,7 +2133,81 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "One answer for expired, already used, and never existed. Telling\nthem apart would let somebody with a stolen photograph learn\nwhether the code was ever real.\n\nThe request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "invalid_pairing_code"
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "const": "The pairing code is not valid, or is no longer valid."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "error"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 },
                 "security": []
@@ -2096,6 +2405,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -2123,7 +2435,7 @@
                                                 },
                                                 "types": {
                                                     "type": "object",
-                                                    "description": "Only the types this business has a series for. A client\noffering the other fifty would be offering documents it\ncannot number.",
+                                                    "description": "Only the types this business has a series for. A client\noffering the other fifty would be offering documents it\ncannot number. `counterparty_vat_optional_outside_eu` says\na counterparty established outside the EU may be issued to\nwithout a VAT number on that type (1.3, 2.3); anywhere else, and\non every other type that names one, it needs one.",
                                                     "additionalProperties": {
                                                         "type": "object",
                                                         "additionalProperties": {}
@@ -2350,6 +2662,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -2595,6 +2910,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -2712,6 +3030,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -2827,7 +3148,77 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "The request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "classification_failed"
+                                                        },
+                                                        "detail": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "error"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "description": "No key, a key nobody recognises, or one past its expiry. Nothing was done; send a valid key.",
@@ -2896,6 +3287,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -2960,7 +3354,106 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "Refused rather than raised: the caller asked a reasonable\nquestion and AADE said no, which is an answer and not a fault.\n\nThe request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "error": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "code": {
+                                                                    "type": "string",
+                                                                    "const": "classification_failed"
+                                                                },
+                                                                "detail": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "code",
+                                                                "detail"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "error"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "error": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "code": {
+                                                                    "type": "string",
+                                                                    "const": "pairing_not_permitted"
+                                                                },
+                                                                "detail": {
+                                                                    "type": "string",
+                                                                    "const": "AADE does not permit that category and code for this document type."
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "code",
+                                                                "detail"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "error"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -3032,6 +3525,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -3276,6 +3772,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -3445,6 +3944,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -3565,6 +4067,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -3626,7 +4131,86 @@
                         }
                     },
                     "422": {
-                        "$ref": "#/components/responses/ValidationException"
+                        "description": "The request was not valid. Nothing was created or changed; correct the fields named in `problems` and send it again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "const": "not_issuable"
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "const": "The document cannot be issued as it stands."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "array",
+                                                    "description": "Every reason, each a sentence naming one thing to fix.",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "error": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "validation_failed"
+                                                            ]
+                                                        },
+                                                        "detail": {
+                                                            "type": "string",
+                                                            "description": "A fixed sentence; what failed is in `problems`."
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "detail"
+                                                    ]
+                                                },
+                                                "problems": {
+                                                    "type": "object",
+                                                    "description": "Each field that failed, with its messages. Keys are dotted paths, e.g. `lines.0.unit_price`.",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "error",
+                                                "problems"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "description": "",
@@ -3653,9 +4237,8 @@
                                             ]
                                         },
                                         "invoice": {
-                                            "type": "array",
                                             "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                            "items": {}
+                                            "$ref": "#/components/schemas/InvoiceResource"
                                         }
                                     },
                                     "required": [
@@ -3736,6 +4319,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -3786,9 +4372,8 @@
                                             ]
                                         },
                                         "invoice": {
-                                            "type": "array",
                                             "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                            "items": {}
+                                            "$ref": "#/components/schemas/InvoiceResource"
                                         }
                                     },
                                     "required": [
@@ -3869,6 +4454,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -3876,7 +4464,7 @@
         "/invoices/{invoice}/issue": {
             "post": {
                 "operationId": "invoice.issue",
-                "description": "Every state answers, and only a draft transmits:\n\n- **draft** \u2014 issued, dated today, and the \u039c\u0391\u03a1\u039a comes back. A draft\n  carries no `issue_date`; a document is dated the day it is issued.\n  If the provider refuses it, 409 `refused`: nothing was kept, the\n  number went back to the series, and the document is a draft again --\n  correct it and issue it, never retransmit. If another document in the\n  same series is with the provider at that moment, 409 `series_busy`:\n  nothing was consumed, and the same call a moment later is the remedy.\n- **transmitted** \u2014 answered with the \u039c\u0391\u03a1\u039a it already has. This is the\n  retry a client makes when it never saw the first reply, and it must not\n  produce a second document.\n- **issuing** \u2014 a number is spent and AADE has not answered yet. Refused\n  rather than joined, because two transmissions of one document is the\n  outcome worth most to avoid.\n- **transmission_failed** \u2014 the number is spent and must be retransmitted\n  rather than reissued. Said explicitly, with AADE's reason.\n- **awaiting_payment** \u2014 paid by card on a business with an\n  interconnected terminal. Not at AADE yet: charge the card with the\n  signature in `card_payment`, then report it to `card-payment/complete`,\n  which transmits it. Answered 201 on the call that issued it, and 200\n  with the same signature on a repeat.",
+                "description": "Every state answers, and only a draft transmits:\n\n- **draft** \u2014 issued, dated today, and the \u039c\u0391\u03a1\u039a comes back. A draft\n  carries no `issue_date`; a document is dated the day it is issued.\n  If the provider refuses it, 409 `refused`: nothing was kept, the\n  number went back to the series, and the document is a draft again --\n  correct it and issue it, never retransmit. If another document in the\n  same series is with the provider at that moment, 409 `series_busy`:\n  nothing was consumed, and the same call a moment later is the remedy.\n- **transmitted** \u2014 answered with the \u039c\u0391\u03a1\u039a it already has. This is the\n  retry a client makes when it never saw the first reply, and it must not\n  produce a second document.\n- **issuing** \u2014 a number is spent and AADE has not answered yet. Refused\n  rather than joined, because two transmissions of one document is the\n  outcome worth most to avoid.\n- **transmission_failed** \u2014 the number is spent and must be retransmitted\n  rather than reissued. Said explicitly, with AADE's reason.\n- **awaiting_payment** \u2014 paid by card on a business with an\n  interconnected terminal. Not at AADE yet: charge the card with the\n  signature in `card_payment`, then report it to `card-payment/complete`,\n  which transmits it. Answered 201 on the call that issued it, and 200\n  with the same signature on a repeat.\n\nA draft AADE would refuse answers 422 `not_issuable` and keeps no\nnumber. Among those rules: a document that names a counterparty needs\nits VAT number, except a 1.3 or 2.3 to a counterparty outside the EU, which\nmay be issued with its name and country alone.",
                 "summary": "Stage two: take a number, freeze the payload, transmit",
                 "tags": [
                     "Invoice"
@@ -3947,9 +4535,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -3977,9 +4574,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4008,9 +4614,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4038,9 +4653,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4068,9 +4692,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4098,9 +4731,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4128,9 +4770,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4159,9 +4810,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4190,9 +4840,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4221,9 +4870,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4261,7 +4909,11 @@
                                             ]
                                         },
                                         "problems": {
-                                            "type": "string"
+                                            "type": "array",
+                                            "description": "Every reason, each a sentence naming one thing to fix.",
+                                            "items": {
+                                                "type": "string"
+                                            }
                                         }
                                     },
                                     "required": [
@@ -4360,6 +5012,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -4428,9 +5083,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4459,9 +5113,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4489,9 +5142,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4520,9 +5172,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4551,9 +5202,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4636,6 +5286,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -4730,9 +5383,18 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/InvoiceResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "lines"
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -4761,9 +5423,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4846,6 +5507,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -4853,7 +5517,7 @@
         "/invoices/{invoice}/credit": {
             "post": {
                 "operationId": "invoice.credit",
-                "description": "A draft crediting the whole of it, which is the common case; crediting\npart of it is editing that draft down and issuing it. Nothing is\ntransmitted here and no number is taken -- this is the same two-stage\nshape as everything else, and the second stage is `issue`.\n\nAn optional `external_reference` (a refund's id, say) makes a repeat\nanswer **200** with the credit note the first call made. A reference\nalready given to a different document is refused with 409\n`external_reference_in_use` rather than answered with something that is\nnot this credit note.",
+                "description": "A draft crediting the whole of it, which is the common case; crediting\npart of it is editing that draft down and issuing it. Nothing is\ntransmitted here and no number is taken -- this is the same two-stage\nshape as everything else, and the second stage is `issue`.\n\nThe type follows the document credited (TIM-121): a receipt (11.x) is\ncredited with a retail credit note, **11.4**; anything else with a\ncorrelated credit note, **5.1**. Both name the document they credit.\n\n`series_id` chooses the series it is numbered from. It must be one of\nthis business's series, not archived, and of that credit type, or the\nanswer is 422 with an error on `series_id`. Without it, the business's\nfirst active series of the type numbers it, and a business with none\nanswers 409 `no_credit_series`.\n\nAn optional `external_reference` (a refund's id, say) makes a repeat\nanswer **200** with the credit note the first call made. A reference\nalready given to a different document is refused with 409\n`external_reference_in_use` rather than answered with something that is\nnot this credit note.",
                 "summary": "Raise a credit note against a transmitted document",
                 "tags": [
                     "Invoice"
@@ -4881,6 +5545,13 @@
                                             "null"
                                         ],
                                         "maxLength": 128
+                                    },
+                                    "series_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "The series to number the credit note from: this business's,\nnot archived, and of the type the document is credited with.\nAnother business's series is not in this database at all."
                                     }
                                 }
                             }
@@ -4933,9 +5604,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4964,9 +5634,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -4985,8 +5654,7 @@
                                                             "const": "no_credit_series"
                                                         },
                                                         "detail": {
-                                                            "type": "string",
-                                                            "const": "There is no credit note series (5.1) to number a credit note from."
+                                                            "type": "string"
                                                         }
                                                     },
                                                     "required": [
@@ -4995,9 +5663,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -5101,6 +5768,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -5170,9 +5840,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -5200,9 +5869,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -5230,9 +5898,8 @@
                                                     ]
                                                 },
                                                 "invoice": {
-                                                    "type": "array",
                                                     "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                                    "items": {}
+                                                    "$ref": "#/components/schemas/InvoiceResource"
                                                 }
                                             },
                                             "required": [
@@ -5315,6 +5982,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -5481,6 +6151,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -5594,9 +6267,8 @@
                                             ]
                                         },
                                         "invoice": {
-                                            "type": "array",
                                             "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                            "items": {}
+                                            "$ref": "#/components/schemas/InvoiceResource"
                                         }
                                     },
                                     "required": [
@@ -5677,6 +6349,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -5854,9 +6529,8 @@
                                             ]
                                         },
                                         "invoice": {
-                                            "type": "array",
                                             "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                            "items": {}
+                                            "$ref": "#/components/schemas/InvoiceResource"
                                         }
                                     },
                                     "required": [
@@ -5940,6 +6614,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -6022,9 +6699,8 @@
                                             ]
                                         },
                                         "invoice": {
-                                            "type": "array",
                                             "description": "The document travels with the refusal: a caller that hit a\nconflict needs to know what state it is actually in, and making\nit ask again is a second round trip to learn what we already knew.",
-                                            "items": {}
+                                            "$ref": "#/components/schemas/InvoiceResource"
                                         }
                                     },
                                     "required": [
@@ -6105,6 +6781,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -6306,6 +6985,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -6485,6 +7167,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -6681,6 +7366,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -6703,7 +7391,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "can_issue": {
-                                                    "type": "string",
+                                                    "type": "boolean",
                                                     "description": "Whether a document composed right now would be transmitted,\nand the one thing standing in the way when it would not."
                                                 },
                                                 "blocked_by": {
@@ -6981,6 +7669,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -7151,6 +7842,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -7296,6 +7990,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -7460,6 +8157,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -7580,6 +8280,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -7770,6 +8473,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -8012,6 +8718,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -8180,6 +8889,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -8395,6 +9107,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -8496,6 +9211,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -9245,6 +9963,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -9369,6 +10090,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -9485,6 +10209,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -9580,6 +10307,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -9716,6 +10446,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -9848,6 +10581,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -10039,6 +10775,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -10251,6 +10990,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             },
@@ -10473,6 +11215,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -10570,6 +11315,9 @@
                                 }
                             }
                         }
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/MethodNotAllowed"
                     }
                 }
             }
@@ -11580,7 +12328,8 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "description": "Optional on the customer, but a document that names a\ncounterparty needs one to be issued -- except a 1.3 or 2.3\n(goods or services to a third country) to a customer whose\ncountry is outside the EU, which the name and country identify\n(TIM-122). Greece and\nthe member states always need one. Unique per country when\ngiven; any number of customers may have none."
                     },
                     "branch": {
                         "type": "integer",
@@ -12166,7 +12915,8 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "description": "Optional on the customer, but a document that names a\ncounterparty needs one to be issued -- except a 1.3 or 2.3\n(goods or services to a third country) to a customer whose\ncountry is outside the EU, which the name and country identify\n(TIM-122). Greece and\nthe member states always need one. Unique per country when\ngiven; any number of customers may have none."
                     },
                     "branch": {
                         "type": "integer",
@@ -12385,19 +13135,66 @@
                 }
             },
             "ModelNotFoundException": {
-                "description": "Not found",
+                "description": "No such record for this business: the id in the address names nothing this key can see. Nothing was done.",
                 "content": {
                     "application/json": {
                         "schema": {
                             "type": "object",
                             "properties": {
-                                "message": {
-                                    "type": "string",
-                                    "description": "Error overview."
+                                "error": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "not_found"
+                                            ]
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "detail"
+                                    ]
                                 }
                             },
                             "required": [
-                                "message"
+                                "error"
+                            ]
+                        }
+                    }
+                }
+            },
+            "MethodNotAllowed": {
+                "description": "This address does not take this method; the `Allow` header lists the ones it does. Nothing was done.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "error": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "enum": [
+                                                "method_not_allowed"
+                                            ]
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "detail"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "error"
                             ]
                         }
                     }

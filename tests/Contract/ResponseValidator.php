@@ -32,12 +32,6 @@ final class ResponseValidator
         'InvoiceResource.qr_url' => 'null until transmitted, typed string',
         'InvoiceResource.lines.*' => 'each line is an object, typed array',
         'SeriesResource.next_number' => 'an integer (SeriesNumberAllocator::peek), typed string',
-        // Conflicts: the document travels as an object, typed array.
-        '* 409/invoice' => 'the document is an object, typed array',
-        // not_issuable lists its problems; the spec says string.
-        'POST /invoices/{invoice}/issue 422/problems' => 'a list of sentences, typed string',
-        // GET /licence: can_issue is a boolean, typed string.
-        'GET /licence 200/data/can_issue' => 'a boolean, typed string',
     ];
 
     /**
@@ -45,10 +39,9 @@ final class ResponseValidator
      * shape each has instead.
      */
     public const UNDOCUMENTED_STATUSES = [
-        403 => 'message', // owner-only routes (series writes): Laravel's own {message}
-        404 => 'any',     // a missing model ({message}) or no such route ({error})
+        403 => 'error',   // owner-only routes (series writes): forbidden (TIM-119)
+        404 => 'error',   // a missing model or no such route: not_found (TIM-119)
         405 => 'error',   // ApiFallbackController: method_not_allowed
-        422 => 'error',   // customers/lookup: invalid_vat_number has its own code
     ];
 
     public function __construct(private readonly OpenApi $spec, private readonly bool $applyGaps = true)

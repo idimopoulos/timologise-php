@@ -233,17 +233,17 @@ final class ProtocolAgainstFakeTest extends TestCase
         $original = $this->loop(DocumentRecord::fresh('11.1', 'invoice'), $this->draft())[0]->record;
         $edit = function (Invoice $draft): array {
             return [
-                'series_id' => (int) $this->h->fake->seriesFor('5.1'),
+                'series_id' => (int) $this->h->fake->seriesFor('11.4'),
                 'correlated_invoice_id' => $draft->correlatedInvoiceId,
                 'lines' => [['description' => 'Βιβλίο', 'quantity' => 1, 'measurement_unit' => 1, 'unit_price' => '10.00', 'vat_category' => 1]],
             ];
         };
 
-        $outcome = $this->issuer->credit(DocumentRecord::fresh(DocumentType::CREDIT_NOTE, 'refund-1'), (int) $original->draftId, $this->refs->refund(1), $edit);
-        $again = $this->issuer->credit(DocumentRecord::fresh(DocumentType::CREDIT_NOTE, 'refund-1'), (int) $original->draftId, $this->refs->refund(1), $edit);
+        $outcome = $this->issuer->credit(DocumentRecord::fresh(DocumentType::RETAIL_CREDIT_NOTE, 'refund-1'), (int) $original->draftId, $this->refs->refund(1), $edit);
+        $again = $this->issuer->credit(DocumentRecord::fresh(DocumentType::RETAIL_CREDIT_NOTE, 'refund-1'), (int) $original->draftId, $this->refs->refund(1), $edit);
 
         self::assertTrue($outcome->isIssued());
-        self::assertSame('PI-1', $outcome->record->number);
+        self::assertSame('PLA-1', $outcome->record->number, 'A retail receipt is credited by an 11.4.');
         self::assertSame('12.40', $this->h->fake->document((int) $outcome->record->draftId)['total_value'] ?? null, 'Edited down to one of two.');
         self::assertSame($outcome->record->draftId, $again->record->draftId, 'The refund reference answers with the same credit note.');
         self::assertCount(2, $this->h->fake->documents());

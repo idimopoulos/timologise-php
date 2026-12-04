@@ -238,6 +238,22 @@ final class DocumentIssuerTest extends TestCase
         self::assertTrue($outcome->isIssued());
     }
 
+    public function testACreditPassesItsSeriesOnTheFirstCallOnly(): void
+    {
+        $note = Api::invoice(['id' => 52, 'invoice_type' => '5.1']);
+        $this->http
+            ->answer(201, ['data' => $note])
+            ->answer(409, Api::conflict('series_busy', $note))
+            ->answer(201, ['data' => Api::transmitted(52)]);
+
+        $first = $this->issuer->credit(DocumentRecord::fresh('5.1', 'refund-9'), 41, 'wc:shop.example:refund-9', null, 12);
+        $second = $this->issuer->credit($first->record, 41, 'wc:shop.example:refund-9', null, 12);
+
+        self::assertTrue($second->isIssued());
+        self::assertSame(['POST /invoices/41/credit', 'POST /invoices/52/issue', 'POST /invoices/52/issue'], $this->http->calls());
+        self::assertSame('{"external_reference":"wc:shop.example:refund-9","series_id":12}', (string) $this->http->requests[0]->getBody());
+    }
+
     public function testACreditReferenceAlreadyUsedFails(): void
     {
         $this->http->answer(409, Api::conflict('external_reference_in_use', Api::transmitted(), 'That external_reference already names another document.'));

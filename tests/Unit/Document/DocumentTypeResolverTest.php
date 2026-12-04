@@ -120,8 +120,36 @@ final class DocumentTypeResolverTest extends TestCase
         self::assertContains(DocumentType::RETAIL_CREDIT_NOTE, $offered);
     }
 
+    /**
+     * @return array<string, array{0: string|null, 1: string, 2: bool, 3: bool|null, 4: string}>
+     */
+    public static function requested(): array
+    {
+        return [
+            'null keeps the VAT number deciding: none' => [null, 'US', false, null, DocumentType::RETAIL_SERVICE_RECEIPT],
+            'null keeps the VAT number deciding: given' => ['094123456', 'GR', true, null, DocumentType::SALES_INVOICE],
+            'invoice outside the EU, no VAT number, services' => [null, 'US', false, true, DocumentType::SERVICE_THIRD_COUNTRY],
+            'invoice outside the EU, no VAT number, goods' => [null, 'CH', true, true, DocumentType::SALES_THIRD_COUNTRY],
+            'invoice outside the EU, blank VAT number' => ['  ', 'GB', false, true, DocumentType::SERVICE_THIRD_COUNTRY],
+            'invoice in Greece, no VAT number: the host validates' => [null, 'GR', false, true, DocumentType::SERVICE_INVOICE],
+            'invoice with no country is Greek' => [null, '', true, true, DocumentType::SALES_INVOICE],
+            'invoice in the EU, no VAT number: the host validates' => [null, 'DE', true, true, DocumentType::SALES_INTRA_COMMUNITY],
+            'invoice with a VAT number' => ['DE123456789', 'DE', false, true, DocumentType::SERVICE_INTRA_COMMUNITY],
+            'receipt although a VAT number was given, services' => ['094123456', 'GR', false, false, DocumentType::RETAIL_SERVICE_RECEIPT],
+            'receipt although a VAT number was given, goods' => ['CHE123', 'CH', true, false, DocumentType::RETAIL_RECEIPT],
+        ];
+    }
+
+    #[DataProvider('requested')]
+    public function testTheBuyerCanSayWhetherTheyWantAnInvoice(?string $vat, string $country, bool $goods, ?bool $invoiceRequested, string $expected): void
+    {
+        self::assertSame($expected, $this->resolver->resolve($vat, $country, $goods, $invoiceRequested));
+    }
+
     public function testACreditNoteMatchesTheDocumentItAnswers(): void
     {
+        self::assertSame(DocumentType::CREDIT_NOTE, DocumentType::creditNoteFor(DocumentType::SALES_THIRD_COUNTRY));
+        self::assertSame(DocumentType::CREDIT_NOTE, DocumentType::creditNoteFor(DocumentType::SERVICE_THIRD_COUNTRY));
         self::assertSame(DocumentType::CREDIT_NOTE, DocumentType::creditNoteFor(DocumentType::SALES_INVOICE));
         self::assertSame(DocumentType::CREDIT_NOTE, DocumentType::creditNoteFor(DocumentType::SERVICE_INTRA_COMMUNITY));
         self::assertSame(DocumentType::RETAIL_CREDIT_NOTE, DocumentType::creditNoteFor(DocumentType::RETAIL_RECEIPT));

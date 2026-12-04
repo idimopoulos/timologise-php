@@ -25,9 +25,9 @@ enum ErrorCode: string
     case ExpiredToken = 'expired_token';
     case TooManyRequests = 'too_many_requests';
     case ValidationFailed = 'validation_failed';
-    /** A 404: the API answers a missing record with `{message}` only, so the client names it. */
+    /** A 404: a missing record (`not_found` in the envelope since TIM-119; the client names a bare 404 the same). */
     case NotFound = 'not_found';
-    /** A 403: an owner-only call (series writes) made with another member's token. */
+    /** A 403: an owner-only call (series writes) made with another member's token (named by the client if bare). */
     case Forbidden = 'forbidden';
     case MethodNotAllowed = 'method_not_allowed';
 

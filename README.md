@@ -32,7 +32,9 @@ $store = new class ($order) implements DocumentStore {
     public function save(DocumentRecord $record): void { /* write $record->toArray() to the order */ }
 };
 
-$type   = (new DocumentTypeResolver())->resolve($vatNumber, $billingCountry, $containsGoods);
+$type   = (new DocumentTypeResolver())->resolve($vatNumber, $billingCountry, $containsGoods, $invoiceRequested ?? null);
+// $invoiceRequested: null = the VAT number decides; true = an invoice for the country (outside
+// Greece/EU a 1.3/2.3 needs no VAT number; in Greece/EU validate it at checkout); false = a receipt.
 $record = $loadedRecord ?? DocumentRecord::fresh($type, 'invoice');
 $refs   = ExternalReference::forSite('wc', $siteUrl);
 
@@ -60,7 +62,9 @@ if ($outcome->needsAttention()) {
 }
 ```
 
-Credit notes: `$issuer->credit($record, $originalId, $refs->refund($refundId), fn (Invoice $draft) => $editedPayloadOrNull)`.
+Credit notes: `$issuer->credit($record, $originalId, $refs->refund($refundId), fn (Invoice $draft) => $editedPayloadOrNull, $creditSeriesId)`.
+The credit type follows the original (`DocumentType::creditNoteFor()`: 11.x → 11.4, else 5.1); pass the
+series your settings map that type to, or null for the business's first series of it.
 Only credit a document whose record is issued, because the API credits only what AADE has.
 
 ## The protocol, in short
@@ -118,11 +122,14 @@ It covers:
   series writes.
 - Drafts, then issue. Numbers are per series and gapless (`ALP-1`, `ALP-2`), and issuing sets the ΜΑΡΚ.
 - Replays, both by `external_reference` and by issuing the same id twice.
-- Credit notes (always numbered from the first 5.1 series, as the instance does), `PUT`, link and send.
+- Credit notes typed after the original (11.x → 11.4, anything else → 5.1), numbered from the `series_id`
+  sent or else the first active series of that type (TIM-121), `PUT`, link and send.
+- The counterparty rules: a VAT number on every type that names a buyer, except a 1.3/2.3 to a country
+  outside Greece and the EU, where a name and a country are enough (TIM-122).
 - Customers: upsert and registry lookup, with the Greek ΑΦΜ check digit.
 - Licence and a minimal set of document rules.
 - Series list, create, update, archive and restore, under the TIM-31 rules.
-- Laravel's own 403/404 shapes.
+- 403 `forbidden` and 404 `not_found` in the error envelope (TIM-119).
 
 ### In PHPUnit
 
