@@ -230,3 +230,7 @@ that test (`UNDECLARED_QUERY`, `UNDOCUMENTED`), and it fails once a gap is fixed
 `FakeApiContractTest` does the same for the fake. It takes a tour of every endpoint and state the client
 uses and checks every answer against the response schemas, apart from the gaps listed in
 `ResponseValidator::GAPS`, which fail once fixed. It also checks that every error code has the API's shape.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE.txt](LICENSE.txt).

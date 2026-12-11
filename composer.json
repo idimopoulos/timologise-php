@@ -2,7 +2,7 @@
     "name": "timologise/php-client",
     "description": "Framework-free client for the timologise.online API: Greek myDATA documents, issued in two resumable steps.",
     "type": "library",
-    "license": "proprietary",
+    "license": "GPL-2.0-or-later",
     "keywords": [
         "mydata",
         "aade",
