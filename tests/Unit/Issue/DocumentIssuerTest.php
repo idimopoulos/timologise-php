@@ -6,6 +6,7 @@ namespace TimologiseOnline\Tests\Unit\Issue;
 
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use TimologiseOnline\Client\TimologiseException;
 use TimologiseOnline\Issue\DocumentIssuer;
 use TimologiseOnline\Issue\DocumentRecord;
 use TimologiseOnline\Issue\ExternalReference;
@@ -262,5 +263,43 @@ final class DocumentIssuerTest extends TestCase
 
         self::assertSame(RecordState::Failed, $outcome->state());
         self::assertSame('external_reference_in_use', $outcome->errorCode);
+    }
+
+    public function testACreditNoteWhoseEditFailedIsEditedAgainNotIssuedWhole(): void
+    {
+        $note = Api::invoice(['id' => 52, 'invoice_type' => '5.1']);
+        $this->http
+            ->answer(201, ['data' => $note])
+            ->answer(200, ['data' => $note])
+            ->answer(200, ['data' => $note])
+            ->answer(200, ['data' => $note])
+            ->answer(201, ['data' => Api::transmitted(52)]);
+
+        $refuse = static function (): array {
+            throw new TimologiseException('The refund cannot be stated without guessing.', 'refund_not_itemised');
+        };
+
+        $first = $this->issuer->credit(DocumentRecord::fresh('5.1', 'refund-9'), 41, 'wc:shop.example:refund-9', $refuse);
+        self::assertSame(RecordState::Failed, $first->state());
+        self::assertFalse($first->record->shaped);
+
+        // Retried unchanged: edited again and refused again, never issued.
+        $second = $this->issuer->credit($first->record, 41, 'wc:shop.example:refund-9', $refuse);
+        self::assertSame(RecordState::Failed, $second->state());
+
+        // Retried once the host can state it: edited, then issued.
+        $third = $this->issuer->credit(
+            $second->record,
+            41,
+            'wc:shop.example:refund-9',
+            static fn (): array => ['series_id' => 9, 'lines' => []],
+        );
+
+        self::assertTrue($third->isIssued());
+        self::assertTrue($third->record->shaped);
+        self::assertSame(
+            ['POST /invoices/41/credit', 'GET /invoices/52', 'GET /invoices/52', 'PUT /invoices/52', 'POST /invoices/52/issue'],
+            $this->http->calls(),
+        );
     }
 }
