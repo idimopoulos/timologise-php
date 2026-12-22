@@ -415,6 +415,29 @@ final class FakeApiTest extends TestCase
         }
     }
 
+    /**
+     * As the instance since TIM-264: by number and country, never by a
+     * placeholder, and by the integration's reference when there is no number.
+     */
+    public function testCustomersAreMatchedByCountryNeverByAPlaceholderAndByReference(): void
+    {
+        $c = $this->h->client;
+        $china = $c->upsertCustomer(['name' => 'Tsinghua', 'country' => 'CN', 'vat_number' => '12100000400000624D', 'branch' => 0]);
+
+        self::assertNotSame($china->id, $c->upsertCustomer(['name' => 'Other', 'country' => 'US', 'vat_number' => '12100000400000624D', 'branch' => 0])->id);
+        self::assertSame($china->id, $c->upsertCustomer(['name' => 'Tsinghua', 'country' => 'CN', 'vat_number' => '12100000400000624D', 'branch' => 0])->id);
+
+        $first = $c->upsertCustomer(['name' => 'King Saud University', 'country' => 'SA', 'vat_number' => '000000000', 'branch' => 0]);
+        $second = $c->upsertCustomer(['name' => 'King Abdulaziz University', 'country' => 'SA', 'vat_number' => '000000000', 'branch' => 0]);
+        self::assertNotSame($first->id, $second->id);
+        self::assertSame('King Abdulaziz University', $second->name);
+
+        $referenced = $c->upsertCustomer(['name' => 'Umm Al-Qura University', 'country' => 'SA', 'reference' => 'drupal:x:1', 'branch' => 0]);
+        self::assertSame('drupal:x:1', $referenced->raw['reference'] ?? null);
+        self::assertSame($referenced->id, $c->upsertCustomer(['name' => 'Umm Al-Qura University', 'country' => 'SA', 'reference' => 'drupal:x:1', 'branch' => 0])->id);
+        self::assertNotSame($referenced->id, $c->upsertCustomer(['name' => 'Umm Al-Qura University', 'country' => 'SA', 'reference' => 'drupal:x:2', 'branch' => 0])->id);
+    }
+
     public function testUnreachableIsANetworkErrorThroughPsr18(): void
     {
         $factory = new Psr17Factory();
