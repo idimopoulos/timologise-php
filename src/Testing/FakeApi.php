@@ -40,7 +40,7 @@ use TimologiseOnline\Tax\VatCategories;
  *     archived: bool, starts_at: int, next: int}
  * @phpstan-type CustomerRow array{id: int, name: string, vat_number: string|null, country: string,
  *     email: string, address: array{street: string, number: string, postal_code: string, city: string},
- *     is_public_body: bool, public_body_code: string|null, branch: int}
+ *     is_public_body: bool, public_body_code: string|null, branch: int, reference: string|null}
  * @phpstan-type Armed array{scenario: string, document: int|null, series: int|null, times: int,
  *     collect_after: int, retry_after: int|null, any_call: bool}
  * @phpstan-type FailNext array{code: string, status: int, detail: string, retry_after: int|null}
@@ -1184,9 +1184,20 @@ final class FakeApi
             return self::validation($problems);
         }
 
-        if (is_string($vat) && $vat !== '') {
+        // As the instance since TIM-264: by the VAT number and the country,
+        // never by a placeholder (no digit 1-9: 000000000, N/A) that unrelated
+        // buyers share; without a real number, by the integration's reference.
+        $reference = is_string($body['reference'] ?? null) && $body['reference'] !== '' ? $body['reference'] : null;
+
+        if (is_string($vat) && $vat !== '' && preg_match('/[1-9]/', $vat) === 1) {
             foreach ($this->customers as $customer) {
                 if ($customer['vat_number'] === $vat && $customer['country'] === strtoupper($country)) {
+                    return self::json(200, ['data' => $this->customerResource($customer)]);
+                }
+            }
+        } elseif ($reference !== null) {
+            foreach ($this->customers as $customer) {
+                if ($customer['reference'] === $reference && $customer['country'] === strtoupper($country)) {
                     return self::json(200, ['data' => $this->customerResource($customer)]);
                 }
             }
@@ -1199,6 +1210,7 @@ final class FakeApi
             'name' => $name,
             'vat_number' => is_string($vat) && $vat !== '' ? $vat : null,
             'country' => strtoupper($country),
+            'reference' => $reference,
             'email' => $text('email'),
             'address' => [
                 'street' => $text('address_street'),
